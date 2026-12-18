@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="pear"><head><meta charset="utf-8">
 <script>
-/* PASTE YOUR GOOGLE CLIENT ID BETWEEN THE QUOTES (it is public, no secret needed). */
+/* Your public Google Client ID (no secret needed). */
 window.RG_CONFIG={clientId:"136043531202-sf0v8nrr9ffkodvqmb2pjeoffi6ubb5j.apps.googleusercontent.com"};
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -172,7 +172,7 @@ input.sl2::-webkit-slider-runnable-track{background:var(--card2)}#shimg img{-web
    SAVING: everything autosaves on the device (IndexedDB, schema-versioned). Settings > Data & storage has Data backup (small JSON of all graphs + account for cross-device) and full backup.
    ONLINE (optional): sign-in, the Community page and shared pictures use the claude.ai runtime (window.claude). On your own host that object does not exist, so the app runs fully local.
    To connect your own server, replace the functions in the ONLINE ADAPTER section near the end: boot, sync, loadCom, register, upl, saveBlob. */
-const APP={name:"RateGraph",version:"1.0.8",build:"2026.12.17"};
+const APP={name:"RateGraph",version:"1.0.9",build:"2026.12.17"};
 const SEEN_KEY="rg.seenVer";
 const WHATSNEW=[
   "Sign in with Google. Old password accounts were removed for a fresh start.",
@@ -184,7 +184,7 @@ const WHATSNEW=[
 
 
 /* Contact details shown in the Terms of Service and Privacy Policy. Edit here if they change. */
-const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 17, 2026",v:"2026-12-17"};
+const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 18, 2026",v:"2026-12-18"};
 
 
 
@@ -880,10 +880,10 @@ addEventListener("pagehide",flush);
 const TERMS=()=>[["1. Agreement",`By creating a profile or using ${APP.name} (the “App”) you agree to these Terms of Service. If you do not agree, do not use the App. The App is operated by ${LEGAL.operator}, an individual developer and not a company (“we”, “us”).`],
 ["2. About the App",`${APP.name} is a free, independent project inspired by Series Graph. It is not affiliated with, endorsed by, sponsored by or connected to Series Graph or its owners. Series Graph and all other names, titles, posters, images, logos and trademarks mentioned in or uploaded to the App belong to their respective owners and are used for identification only.`],
 ["3. Eligibility",`You must be at least 13 years old and old enough under the laws of your country to agree to these terms. If you are under 18, you confirm that a parent or guardian allows you to use the App.`],
-["4. Your profile",`You choose a nickname, a username and a password. Your username is permanent. Give accurate information, do not impersonate anyone, keep your password secret and keep your device secure. We can’t recover a lost password yet. You are responsible for what happens under your account.`],
+["4. Your profile",`You sign in with your Google account and choose a nickname and a username. Your username is permanent. Give accurate information, do not impersonate anyone and keep your Google account and device secure. You are responsible for what happens under your account.`],
 ["5. Your content",`You keep ownership of the ratings, notes, charts, descriptions, tags, names and pictures you add (“Your Content”) and you are responsible for it. You promise that you have the right to add it and that it does not break any law or anyone’s rights, including copyright, trademark and privacy rights. Do not upload posters, stills or other images unless you have the right to use them. When you choose to share a chart or make your profile visible, you give us a worldwide, non-exclusive, royalty-free licence to store, display and make that content available to other users of the App for as long as it is shared. You can stop sharing or delete it at any time.`],
 ["6. Acceptable use",`Do not use the App to post unlawful, hateful, harassing, threatening, sexually explicit or violent content; share anyone’s private information; impersonate others; send spam; infringe intellectual property; upload malware; scrape, overload or interfere with the App; or try to access data that is not yours.`],
-["7. Sharing and visibility",`Charts are private on your device unless you switch on sharing. Shared charts and your profile (nickname, username and photo) can be seen by other users of the App, who may copy or screenshot them. You can hide your profile from Browse in Edit profile and stop sharing any chart in Chart details.`],
+["7. Sharing and visibility",`Your charts are private: they are stored on your device and in your own Google Drive, and the App does not publish them. If you share a screenshot or exported image of a chart, anyone who receives it may copy it.`],
 ["8. Moderation and reporting",`We may remove content or suspend access at any time, with or without notice, if we think these terms are broken or to protect people or the App. To report content or a profile, email ${LEGAL.email}.`],
 ["9. Copyright complaints",`If you believe content in the App infringes your copyright, email ${LEGAL.email} with: the work you say is infringed; where the content appears in the App; your name and contact details; a statement that you believe in good faith that the use is not authorised; and a statement, under penalty of perjury, that your notice is accurate and that you own or may act for the owner. We may remove the content and end the access of repeat infringers.`],
 ["10. Third-party services",`The App may run on or use third-party platforms, for example a hosting or sign-in service. Their terms and privacy practices apply to their services, and we are not responsible for them.`],
@@ -900,18 +900,7 @@ const TERMS=()=>[["1. Agreement",`By creating a profile or using ${APP.name} (th
 
 
 
-const PRIV=()=>[["1. Summary",`Your ratings stay on your device and in your own Google Drive. When you sign in with Google, the site reads your Google name and email and saves your charts and profile in a hidden app folder in your Drive so they follow you between devices. RateGraph has no server or database of its own. We do not sell your data, show ads or use tracking.`],
-["2. Stored on your device",`Your charts, ratings, notes, pictures, rating buckets and settings, your nickname, username and photo, and your acceptance of these terms. This is kept in your browser’s storage on your device. Your password is never stored. Only a salted, one-way scrambled version of it (a hash) is kept, on your device and in your private account storage, so the App can check it when you sign in.`],
-["3. Shared online",`If the App is connected to an online account, it also stores your nickname, username, profile photo, an opaque account identifier assigned by the hosting service, whether you appear in Browse, and any charts you switch on sharing for, including their titles, notes and pictures. Other users of the App can see this information.`],
-["4. Who can see it",`Private charts are visible only to you. Shared charts and your profile are visible to other signed-in users of the App. The hosting service and the owner of the page may also be able to see when the page is opened and when shared records are written.`],
-["5. How we use it",`To run the App, save your data, show your shared charts and profile to other users, let people find each other, and keep the App safe.`],
-["6. Sharing with others",`We do not sell or rent personal data. Data is processed by the hosting service that runs the App and may be stored in other countries. We may disclose information if the law requires it or to protect rights and safety.`],
-["7. Retention and deletion",`Data on your device stays until you erase it. In Settings, Data & storage, choose Erase all data to delete your device data and, when connected, your online profile and shared charts. Backup files you export are yours to keep or delete.`],
-["8. Your rights",`Depending on where you live (for example under the GDPR or the CCPA), you may have the right to access, correct, delete, export or object to the use of your data. You can edit your profile and export a backup in the App, or contact ${LEGAL.email}.`],
-["9. Children",`The App is not for children under 13 and we do not knowingly collect their data. If you think a child has given us data, contact us and we will remove it.`],
-["10. Security",`We rely on the safeguards of your device and the hosting service. No system is completely secure, so keep your own backups.`],
-["11. Changes",`We may update this policy and will ask you to review it when changes are material.`],
-["12. Contact",`${LEGAL.operator} (individual developer), ${LEGAL.email}.`]];
+const PRIV=()=>[["1. Summary", "RateGraph keeps your charts on your device and, if you sign in with Google, in a hidden app-data folder of your own Google Drive so they follow you between devices. RateGraph has no server or database of its own. We do not sell your data, show ads or use tracking."], ["2. Google sign-in and Drive", "When you sign in, the App asks Google for your name and email address and for one Google Drive permission (drive.appdata) that lets the App read and write only its own hidden app-data folder. It cannot see any other file in your Drive. The App uses your name and email to show who is signed in, and saves one file in that folder containing your charts, ratings, notes, pictures, nickname, username, profile photo and settings. This happens in your browser; the developer does not receive a copy. RateGraph’s use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."], ["3. Stored on your device", "A copy of the same data is kept in your browser’s storage on your device, together with a temporary Google access token that expires after about an hour. Your Google password is never seen or stored by the App."], ["4. Who can see it", "Only you. Other users and the developer cannot see your charts or profile. Google stores the Drive file under its own terms and privacy policy. The site is hosted on GitHub Pages, which may log that the page was opened."], ["5. How we use it", "Only to run the App: sign you in, save your data and keep it in sync across your devices."], ["6. Sharing with others", "We do not sell or rent personal data and we do not send it to anyone. Your data is processed by Google (sign-in and Drive) and by the hosting provider of the page. We may disclose information if the law requires it."], ["7. Retention and deletion", "Data on your device stays until you erase it. In the App’s Account settings you can delete your account, which deletes the RateGraph file in your Google Drive and your data on that device. You can also revoke RateGraph’s access and delete its app data at myaccount.google.com/permissions. Backup files you export are yours to keep or delete."], ["8. Your rights", "Depending on where you live (for example under the GDPR or the CCPA), you may have the right to access, correct, delete, export or object to the use of your data. You can edit your profile and export a backup in the App, or contact lukavelic2303@gmail.com."], ["9. Children", "The App is not for children under 13 and we do not knowingly collect their data."], ["10. Security", "We rely on the safeguards of your device, Google and the hosting provider. No system is completely secure, so keep your own backups."], ["11. Changes", "We may update this policy and will ask you to review it when changes are material."], ["12. Contact", "Luka Velic (individual developer), lukavelic2303@gmail.com."]];
 
 
 

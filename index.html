@@ -180,6 +180,8 @@ input.sl2::-webkit-slider-runnable-track{background:var(--card2)}#shimg img{-web
 .fb{padding:6px 14px}.fr{display:grid;grid-template-columns:minmax(90px,36%) 1fr 40px;gap:10px;align-items:center;padding:8px 0}
 .fr span{font-size:15px}.fr i{height:10px;border-radius:99px;background:var(--sep);overflow:hidden}.fr u{display:block;height:100%;border-radius:99px}.fr b{text-align:right}
 
+.wh{cursor:grab;user-select:none;-webkit-user-select:none}.wh.drag{cursor:grabbing}.stp button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
 </style></head><body>
 <main></main>
 <div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
@@ -193,14 +195,17 @@ input.sl2::-webkit-slider-runnable-track{background:var(--card2)}#shimg img{-web
    SAVING: everything autosaves on the device (IndexedDB, schema-versioned). Settings > Data & storage has Data backup (small JSON of all graphs + account for cross-device) and full backup.
    ONLINE (optional): sign-in, the Community page and shared pictures use the claude.ai runtime (window.claude). On your own host that object does not exist, so the app runs fully local.
    To connect your own server, replace the functions in the ONLINE ADAPTER section near the end: boot, sync, loadCom, register, upl, saveBlob. */
-const APP={name:"RateGraph",version:"1.1.1",build:"2026.12.19"};
+const APP={name:"RateGraph",version:"1.1.2",build:"2026.12.20"};
 const SEEN_KEY="rg.seenVer";
 /* RELEASING: change APP.version + APP.build below and rewrite this list. The popup shows once per version. */
 const WHATSNEW=[
-  "Films and games have new rating features, plus a Detailed button for even more.",
-  "Film and game scores are now the average of everything you rated. Previews show a breakdown of what you rated.",
-  "Add the date you watched or played something. Previews show when you watched and when the chart was made.",
-  "Fixed looks bugs and script bugs."
+  "Rating bucket presets: save your own sets and choose one for each chart in Structure.",
+  "Import is simpler: no naming, several files at once, and two AI prompts for one or many charts.",
+  "Backup & sync is clearer, syncing is automatic, and backups now work on phones.",
+  "The rating wheel works with a mouse, + and − can be held, and direct input understands 86 as 8.6.",
+  "Watched and played dates now live in Structure.",
+  "New History page in About shows what each update brought.",
+  "Fixed looks bugs, sign-in bugs and script bugs."
 ];
 
 
@@ -208,7 +213,7 @@ const WHATSNEW=[
 
 
 /* Contact details shown in the Terms of Service and Privacy Policy. Edit here if they change. */
-const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 18, 2026",v:"2026-12-18"};
+const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 20, 2026",v:"2026-12-20"};
 
 
 
@@ -334,9 +339,9 @@ const cover=c=>{if(c.poster)return `background-image:url(${c.poster})`;const h=[
 
 
 
-function strTab(c){const L=esc((c.sl||"").toLowerCase());
-return `<div class="card"><b>Labels</b><label class="mut">Season label</label><input data-f="sl" value="${esc(c.sl)}"><label class="mut">Episode label</label><input data-f="el" value="${esc(c.el)}"></div>
-<div class="card"><b>${esc(c.sl)}s</b><div style="height:10px"></div>${c.seasons.map((s,i)=>`<div class="row"><input class="sp" data-f="sname" data-i="${i}" value="${esc(s.name)}" placeholder="${esc(c.sl)} ${i+1}"><button data-a="mn" data-i="${i}">−</button><input data-f="cnt" data-i="${i}" type="number" min="0" max="500" value="${s.eps.length}" style="width:68px;text-align:center"><button data-a="pl" data-i="${i}">+</button><button data-a="rm" data-i="${i}">${CF===i?"Sure?":"✕"}</button></div><div class="mut" style="margin:4px 0 14px">${s.eps.filter(e=>e.r!=null).length} of ${s.eps.length} rated</div>`).join("")}<button data-a="add" style="width:100%">Add ${L}</button></div>
+function strTab(c){const L=esc((c.sl||"").toLowerCase());const _ps=(S.bps||[]).find(p=>JSON.stringify(p.bk)===JSON.stringify(c.bks));
+return `<div class="card"><b>Rating buckets</b><button class="lr" data-a="bpk" style="margin-top:8px"><span class="sp">${c.bks?(_ps?esc(_ps.name):"Custom"):"Default (your buckets)"}</span>${ic("chev")}</button></div><div class="card"><b>Labels</b><label class="mut">Season label</label><input data-f="sl" value="${esc(c.sl)}"><label class="mut">Episode label</label><input data-f="el" value="${esc(c.el)}"></div>
+<div class="card"><b>${esc(c.sl)}s</b><div style="height:10px"></div>${c.seasons.map((s,i)=>`<div class="row"><input class="sp" data-f="sname" data-i="${i}" value="${esc(s.name)}" placeholder="${esc(c.sl)} ${i+1}"><button data-a="mn" data-i="${i}">−</button><input data-f="cnt" data-i="${i}" type="number" min="0" max="500" value="${s.eps.length}" style="width:68px;text-align:center"><button data-a="pl" data-i="${i}">+</button><button data-a="rm" data-i="${i}">${CF===i?"Sure?":"✕"}</button></div><label class="lr fl" style="padding:2px 0"><span>${c.kind==="game"?"Played on":"Watched on"}</span><input type="date" data-f="sdate" data-i="${i}" value="${esc(s.w||"")}"></label><div class="mut" style="margin:4px 0 14px">${s.eps.filter(e=>e.r!=null).length} of ${s.eps.length} rated</div>`).join("")}<button data-a="add" style="width:100%">Add ${L}</button></div>
 <p class="mut">Removing a ${L} or lowering its count also removes those ratings.</p>`}
 
 
@@ -403,7 +408,7 @@ document.addEventListener("click",ev=>{
  else if(a==="mh"){closeDr();V.p="home";V.ro=null;render()}
  else if(a==="mc"){closeDr();V.p="comm";V.ro=null;loadCom()}
  else if(a==="ma"){closeDr();AI=null;AI2=null;openSheet("acct",acctSheet2())}
- else if(a==="mb"){closeDr();BT=JSON.parse(JSON.stringify(BK()));openSheet("bkt",bktSheet())}
+ else if(a==="mb"){closeDr();BT=JSON.parse(JSON.stringify(S.bk||DB));openSheet("bkt",bktSheet())}
  else if(a==="bd"){BT.splice(i,1);liveBk();$("#sh").innerHTML=bktSheet()}
  else if(a==="ba"){BT.push(["New","#9e9e9e",0,0,"a"]);liveBk();$("#sh").innerHTML=bktSheet()}
  else if(a==="br"){BT=JSON.parse(JSON.stringify(DB));liveBk();$("#sh").innerHTML=bktSheet()}
@@ -450,7 +455,7 @@ document.addEventListener("click",ev=>{
  else if(a==="ml"){SO.ml=t.dataset.v;render()}
  else if(a==="mrs"){SO.man={bg:[0,0,1],grid:[0,0,1],title:[0,0,1]};paintShare()}
  else if(a==="itu")openSheet("tut",tutSheet())
- else if(a==="cpp")copyText(AIPROMPT).then(ok=>toast(ok?"Prompt copied":"Press and hold the prompt to copy it"))
+ else if(a==="cpp")copyText(t.dataset.v==="m"?AIPROMPT_MANY:AIPROMPT).then(ok=>toast(ok?"Prompt copied":"Press and hold the prompt to copy it"))
  else if(a==="au"){AUTH=t.dataset.v;render()}
  else if(a==="pwv"){PWV=!PWV;["rp","rp2","cp0","cp1","cp2","dpw"].forEach(id=>{const i=$("#"+id);if(i)i.type=PWV?"text":"password"});t.textContent=(PWV?"Hide":"Show")+(AUTH==="signin"?" password":" passwords")}
  else if(a==="si")doSignIn()
@@ -460,8 +465,8 @@ document.addEventListener("click",ev=>{
  else if(a==="cpw")openSheet("cpw",cpwSheet())
  else if(a==="cpwy")changePw()
  else if(a==="stt"){S.statsOpen=S.statsOpen===false;save();const k=document.querySelector(".stc");if(k)k.classList.toggle("shut",S.statsOpen===false)}
- else if(a==="gi"){const n=importGrid($("#gn").value,$("#gt").value);if(n){V.p="home";V.ro=null;closeRaw();render();toast("Chart created")}else toast("Add a name and at least one line of ratings")}
- else if(a==="csn"){DMETA=true;S.metaAt=Date.now();S.charts.forEach(c=>DC.add(c.id));cloudPull().then(()=>cloudPush()).then(()=>{const el=$("#cls");if(el)el.textContent=cloudText();toast(CL.err?"Couldn’t sync":"Synced")})}
+ else if(a==="gi"){const n=importGrid("New chart",$("#gt").value);if(n){V.p="home";V.ro=null;closeRaw();render();toast("Chart created. Rename it in Structure.")}else toast("Add at least one line of ratings")}
+ else if(a==="csn"){if(window.RGC&&RGC.isG()){RGC.now();toast("Syncing…");return}DMETA=true;S.metaAt=Date.now();S.charts.forEach(c=>DC.add(c.id));cloudPull().then(()=>cloudPush()).then(()=>{const el=$("#cls");if(el)el.textContent=cloudText();toast(CL.err?"Couldn’t sync":"Synced")})}
  else if(a==="xr")closeRaw()
  else if(a==="tos")openSheet("tos",legalSheet("t"))
  else if(a==="prv")openSheet("prv",legalSheet("p"))
@@ -475,7 +480,7 @@ document.addEventListener("click",ev=>{
  else if(a==="ers")openSheet("ers",eraseSheet())
  else if(a==="ersy")eraseAll()
  else if(a==="pvd"){const n=$("#fn").value.trim();if(n)c.name=n;c.desc=$("#fd").value.trim();c.tags=parseTags();if(POS)c.poster=POS;save();closeRaw();V.ro={nick:(ME&&ME.nick)||"You",icon:(ME&&ME.icon)||null,charts:S.charts,preview:true};V.t="grid";V.more=false;V.inv=false;V.s=0;render()}
- else if(a==="go"){const n=doImport($("#imt").value);if(n){S.charts.forEach(c=>DC.add(c.id));save();V.p="home";V.ro=null;closeSheet();toast("Imported "+n+" chart"+(n>1?"s":""))}else toast("Nothing to import. Check the file has titles and ratings.")}
+ else if(a==="go"){const n=$("#imt").value.split("\n\u241E\n").reduce((a,x)=>a+doImport(x),0);if(n){S.charts.forEach(c=>DC.add(c.id));save();V.p="home";V.ro=null;closeSheet();toast("Imported "+n+" chart"+(n>1?"s":""))}else toast("Nothing to import. Check the file has titles and ratings.")}
  else if(a==="sv"){saveEp();closeSheet()}
  else if(a==="svn"){saveEp();let{i:x,j:y}=SH;y++;if(y>=c.seasons[x].eps.length){x++;y=0}
   if(c.seasons[x]&&c.seasons[x].eps.length){V.s=x;SH={i:x,j:y};RT=c.seasons[x].eps[y].r;render();$("#sh").innerHTML=epSheet()}else closeSheet()}
@@ -499,15 +504,15 @@ document.addEventListener("click",ev=>{
 
 
 document.addEventListener("input",ev=>{const t=ev.target,c=cur();
- if(t.id==="rd"){const v=parseFloat(t.value);if(!isNaN(v))setRT(clampT(v),1);return}
+ if(t.id==="rd"){const v=parseRate(t.value);if(v!=null)setRT(v,1);return}
  if(t.id==="sd"||t.id==="ss"){SO[t.id==="sd"?"dark":"shadow"]=+t.value;const l=$("#"+t.id+"v");if(l)l.textContent=t.value;schedulePaint();return}
  if(t.id==="et"||t.id==="en"){saveEp();return}
  if(SHK==="det"&&(t.id==="fn"||t.id==="fd"||t.id==="ft")){liveDet();return}
  if(t.id==="an"){liveAcct();return}
  if(t.dataset.bi!=null){const p=+t.dataset.bp;BT[+t.dataset.bi][p]=p===2||p===3?parseFloat(t.value)||0:t.value;liveBk();return}
- if(t.id==="q"){QS=t.value;const l=$("#blist");if(l)l.innerHTML=blist();return}if(t.id==="rd"){const v=parseFloat(t.value);if(!isNaN(v)){RT=Math.max(0,Math.min(10,v));$("#rs").value=RT;$("#rv").textContent=RT.toFixed(1);$("#rv").style.color=col(RT);$("#rl").textContent=bk(RT)[0]}return}if(t.id==="rs"){RT=+t.value;const v=$("#rv");v.textContent=RT.toFixed(1);v.style.color=col(RT);$("#rl").textContent=bk(RT)[0];return}
+ if(t.id==="q"){QS=t.value;const l=$("#blist");if(l)l.innerHTML=blist();return}if(t.id==="rd"){const v=parseRate(t.value);if(v!=null){RT=v;$("#rs").value=RT;$("#rv").textContent=RT.toFixed(1);$("#rv").style.color=col(RT);$("#rl").textContent=bk(RT)[0]}return}if(t.id==="rs"){RT=+t.value;const v=$("#rv");v.textContent=RT.toFixed(1);v.style.color=col(RT);$("#rl").textContent=bk(RT)[0];return}
  const f=t.dataset.f;if(!f||!c||f==="cnt")return;
- if(f==="sl"||f==="el")c[f]=t.value;else if(f==="sname")c.seasons[+t.dataset.i].name=t.value;
+ if(f==="sl"||f==="el")c[f]=t.value;else if(f==="sname")c.seasons[+t.dataset.i].name=t.value;else if(f==="sdate")c.seasons[+t.dataset.i].w=t.value||null;
  save()});
 
 
@@ -516,7 +521,7 @@ document.addEventListener("input",ev=>{const t=ev.target,c=cur();
 
 
 document.addEventListener("change",ev=>{const t=ev.target,c=cur();
- if(t.id==="hqf"){hqPick(t.files[0]);return}if(SHK==="det"&&t.id==="fv"){liveDet();return}if(t.id==="ah"){liveAcct();return}if(t.id==="rec"||t.id==="rec2"){S.recent=t.checked;save();paintList();return}if(t.id==="inv"){SO.inv=t.checked;render();return}if(t.id==="vw"){V.t=t.value;render();return}if(t.id==="agree"){$("#cont").disabled=!t.checked;return}if(t.id==="lite"){S.lite=t.checked;applyTheme();save();return}if(t.id==="rbf"){t.files[0].text().then(restoreFile);return}if(t.id==="imf"){t.files[0].text().then(x=>{$("#imt").value=x;toast("File loaded. Tap Import.")});return}if(t.id==="fp"){posterU(t.files[0]);return}if(t.id==="ei"){still(t.files[0]);return}if(t.id==="ai"){icon(t.files[0]);return}
+ if(t.id==="hqf"){hqPick(t.files[0]);return}if(SHK==="det"&&t.id==="fv"){liveDet();return}if(t.id==="ah"){liveAcct();return}if(t.id==="rec"||t.id==="rec2"){S.recent=t.checked;save();paintList();return}if(t.id==="inv"){SO.inv=t.checked;render();return}if(t.id==="vw"){V.t=t.value;render();return}if(t.id==="agree"){$("#cont").disabled=!t.checked;return}if(t.id==="lite"){S.lite=t.checked;applyTheme();save();return}if(t.id==="rbf"){t.files[0].text().then(restoreFile);return}if(t.id==="imf"){Promise.all([...t.files].map(f=>f.text())).then(xs=>{$("#imt").value=xs.length>1?xs.join("\n\u241E\n"):xs[0];toast(xs.length>1?xs.length+" files loaded. Tap Import.":"File loaded. Tap Import.")});return}if(t.id==="fp"){posterU(t.files[0]);return}if(t.id==="ei"){still(t.files[0]);return}if(t.id==="ai"){icon(t.files[0]);return}
  if(t.dataset.f==="cnt"&&c){setCount(c,+t.dataset.i,+t.value);up()}
  else if(t.dataset.f==="sl"||t.dataset.f==="el")render()});
 
@@ -717,7 +722,7 @@ const svText=()=>SV.s==="saving"?"Saving…":SV.s==="error"?"Not saved. Export a
 
 
 
-async function saveBlob(name,b){try{if(window.claude){const d=await window.claude.use("downloads");if(d){await d.save({filename:name,data:b});return true}}}catch(e){}try{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}catch(e){return false}}
+async function saveBlob(name,b){try{if(window.claude){const d=await window.claude.use("downloads");if(d){await d.save({filename:name,data:b});return true}}}catch(e){}try{if(isMob()&&navigator.canShare){const f=new File([b],name,{type:b.type||"application/json"});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return true}catch(e){if(e&&e.name==="AbortError")return true}}}}catch(e){}try{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}catch(e){return false}}
 
 
 
@@ -841,7 +846,7 @@ const CC=new Map();
 
 
 
-const BK=()=>S.bk||DB;
+let ACTB=null;const BK=()=>ACTB||S.bk||DB;
 
 
 
@@ -911,10 +916,10 @@ const TERMS=()=>[["1. Agreement",`By creating a profile or using ${APP.name} (th
 ["8. Moderation and reporting",`We may remove content or suspend access at any time, with or without notice, if we think these terms are broken or to protect people or the App. To report a problem or content, email ${LEGAL.email}.`],
 ["9. Copyright complaints",`If you believe content in the App infringes your copyright, email ${LEGAL.email} with: the work you say is infringed; where the content appears in the App; your name and contact details; a statement that you believe in good faith that the use is not authorised; and a statement, under penalty of perjury, that your notice is accurate and that you own or may act for the owner. We may remove the content and end the access of repeat infringers.`],
 ["10. Third-party services",`The App may run on or use third-party platforms, namely Google (sign-in and Google Drive) and GitHub Pages (hosting). Their terms and privacy practices apply to their services, and we are not responsible for them.`],
-["11. No warranty",`The App is free and is provided “as is” and “as available”, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy, availability and non-infringement. Features may change or stop at any time. Data can be lost, so export a backup regularly (Settings, Data & storage). Ratings and charts are personal opinions and are not professional advice.`],
+["11. No warranty",`The App is free and is provided “as is” and “as available”, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy, availability and non-infringement. Features may change or stop at any time. Data can be lost, so export a backup regularly (Settings, Backup & sync). Ratings and charts are personal opinions and are not professional advice.`],
 ["12. Limitation of liability",`To the fullest extent permitted by law, we are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of data, profits, goodwill or use, arising from your use of the App. Our total liability for any claim is limited to the greater of the amount you paid us (zero) and USD 100. Nothing in these terms excludes liability that cannot be excluded by law, and some places do not allow certain limits, so parts of this section may not apply to you.`],
 ["13. Indemnity",`To the extent permitted by law, you agree to defend and hold us harmless from claims, losses and costs (including reasonable legal fees) arising from Your Content or your breach of these terms.`],
-["14. Ending use",`You can stop using the App at any time and delete your account in Account settings, which deletes your RateGraph file in your Google Drive, or erase the data on this device in Settings, Data & storage. We may suspend or end access at any time.`],
+["14. Ending use",`You can stop using the App at any time and delete your account in Account settings, which deletes your RateGraph file in your Google Drive, or erase the data on this device in Settings, Backup & sync. We may suspend or end access at any time.`],
 ["15. Changes",`We may update these terms. When we make a material change you will be asked to agree again. Continued use after a change means you accept it.`],
 ["16. Governing law",`These terms are governed by the laws of the country where the operator lives, without regard to conflict-of-law rules. Nothing in these terms removes the rights you have under the mandatory consumer laws of your own country.`],
 ["17. General",`If a part of these terms cannot be enforced, the rest stays in effect. Not enforcing a term is not a waiver. These terms and the Privacy Policy are the whole agreement between you and us about the App.`],
@@ -990,13 +995,13 @@ const whatsNewSheet=()=>mh("What’s new","",tb("wnx","Got it","b"))+`<div class
 function maybeWhatsNew(){try{if(AUTH||NEED)return;if(localStorage.getItem(SEEN_KEY)===APP.version)return;openSheet("wn",whatsNewSheet())}catch(e){}}
 function dismissWhatsNew(){try{localStorage.setItem(SEEN_KEY,APP.version)}catch(e){}closeSheet()}
 
-const aboutSheet=()=>mh("About","",tb("xr","Done","b"))+`<div class="wel">${LOGO()}<h1>${APP.name}</h1><p class="mut">Version ${APP.version} (${APP.build})</p></div><div class="grp"><div class="lr"><span class="sp">Inspired by</span><span class="mut">Series Graph</span></div><div class="lr"><span class="sp">Your data</span><span class="mut">${cloudOn()?"Synced to your online account":"Stored on this device"}</span></div><div class="lr"><span class="sp">Sharing</span><span class="mut">${DBH?"Connected":"Not connected"}</span></div></div><div class="grp"><button class="lr" data-a="tos"><span class="sp">Terms of Service</span>${ic("chev")}</button><button class="lr" data-a="prv"><span class="sp">Privacy Policy</span>${ic("chev")}</button></div><div class="ft">${APP.name} is an independent project inspired by Series Graph. It is not affiliated with, endorsed by or connected to Series Graph or its owners.</div>`;
+const aboutSheet=()=>mh("About","",tb("xr","Done","b"))+`<div class="wel">${LOGO()}<h1>${APP.name}</h1><p class="mut">Version ${APP.version} (${APP.build})</p></div><div class="grp"><div class="lr"><span class="sp">Inspired by</span><span class="mut">Series Graph</span></div><div class="lr"><span class="sp">Your data</span><span class="mut">${window.RGC&&RGC.isG()?"Saved in your Google Drive":"Stored on this device"}</span></div></div><div class="grp"><button class="lr" data-a="hst"><span class="sp">History</span><span class="mut">What each update brought</span>${ic("chev")}</button></div><div class="grp"><button class="lr" data-a="tos"><span class="sp">Terms of Service</span>${ic("chev")}</button><button class="lr" data-a="prv"><span class="sp">Privacy Policy</span>${ic("chev")}</button></div><div class="ft">${APP.name} is an independent project inspired by Series Graph. It is not affiliated with, endorsed by or connected to Series Graph or its owners.</div>`;
 
 
 
 
 
-const drawer3=()=>`<div class="grp"><button class="lr" data-a="ma"><span class="av">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Guest")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"View profile"}</span></span>${ic("chev")}</button></div><div class="sec">Yours</div><div class="grp">${ar("mh","home","My charts","","#ff8c20")}${ar("mb","bar","Rating buckets","","#0a84ff")}${ar("mi","dl","Import","","#5e5ce6")}</div><div class="sec">Discover</div><div class="grp">${ar("mc","cmp","Browse","","#34c759")}${ar("mp","people","People","","#30b0c7")}</div><div class="sec">Account</div><div class="grp">${ar("ms","gear","Settings","","#8e8e93")}${ar("dt","cloud","Data & storage","","#8e8e93")}</div>`;
+const drawer3=()=>`<div class="grp"><button class="lr" data-a="ma"><span class="av">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Guest")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"View profile"}</span></span>${ic("chev")}</button></div><div class="sec">Yours</div><div class="grp">${ar("mh","home","My charts","","#ff8c20")}${ar("mb","bar","Rating buckets","","#0a84ff")}${ar("mi","dl","Import","","#5e5ce6")}</div><div class="sec">Discover</div><div class="grp">${ar("mc","cmp","Browse","","#34c759")}${ar("mp","people","People","","#30b0c7")}</div><div class="sec">Account</div><div class="grp">${ar("ms","gear","Settings","","#8e8e93")}${ar("dt","cloud","Backup & sync","","#8e8e93")}</div>`;
 
 
 
@@ -1176,7 +1181,7 @@ function epSheet(){const c=cur(),{i,j}=SH,e=c.seasons[i].eps[j],ss=c.seasons[i].
  (edit?`<label class="still" style="${e.img?`background-image:url(${esc(e.img)})`:""}"><input class="vh" id="ei" type="file" accept="image/*">${e.img?`<span class="chg">${ic("img")} Change</span>`:`${ic("img")}<b>Add a picture</b><span class="mut" style="font-size:13px">Others see it when they open this ${E}</span>`}</label><div class="grp"><label class="lr fl"><span>Title</span><input id="et" value="${esc(e.t)}" placeholder="${esc(en(c,i,j))}" autocomplete="off"></label></div><div class="grp"><textarea id="en" rows="3" placeholder="Description">${esc(e.n)}</textarea></div>`:`<h2 class="ep-t" style="text-align:center;margin:2px 0 6px">${esc(en(c,i,j))}</h2>`)+
  (cr?`<div class="crs">${critVis(c,RTS).map(x=>`<button data-a="cr" data-k="${x[0]}" class="${CR===x[0]?"on":""}"><span>${x[1]}</span><b style="color:${RTS[x[0]]!=null?col(RTS[x[0]]):"var(--mut)"}">${RTS[x[0]]!=null?RTS[x[0]].toFixed(1):"–"}</b></button>`).join("")}</div><div style="text-align:center"><button class="lnk" data-a="dtl">${DET?"Hide detailed":"Detailed ratings"}</button></div><div class="mut" style="text-align:center">Score <b id="hs" style="color:var(--tx)">${hs!=null?hs.toFixed(1):"–"}</b></div>`:"")+
  `<div class="rtv"><div id="rv" class="big" style="color:${RT==null?"var(--mut)":col(RT)}">${RT==null?"–":RT.toFixed(1)}</div><div id="rl" class="mut" style="font-size:16px">${RT==null?"Scroll to rate":esc(bk(RT)[0])}</div></div>`+wheelHtml()+
- `<div class="grp" style="margin:12px 0 4px"><label class="lr fl"><span>${c.kind==="game"?"Played on":"Watched on"}</span><input type="date" id="ew" value="${esc(e.w||"")}"></label></div><div class="row" style="margin:10px 0 14px"><b class="sp">Fine-tune</b><div class="stp"><button data-a="ft" data-d="-0.1">−</button><button data-a="ft" data-d="0.1">+</button></div></div><div class="row" style="gap:10px">${chip(pv,"‹")}${chip(nx,"›")}</div><div style="text-align:center;margin-top:6px"><button class="lnk red" data-a="clr">Clear ${cr?"this score":"rating"}</button><button class="lnk" data-a="di">Use direct input</button></div><div id="rdw" hidden><input id="rd" type="number" step="0.1" min="0" max="10" placeholder="0.0 to 10" inputmode="decimal"></div>`+
+ `<div class="row" style="margin:10px 0 14px"><b class="sp">Fine-tune</b><div class="stp"><button data-a="ft" data-d="-0.1">−</button><button data-a="ft" data-d="0.1">+</button></div></div><div class="row" style="gap:10px">${chip(pv,"‹")}${chip(nx,"›")}</div><div style="text-align:center;margin-top:6px"><button class="lnk red" data-a="clr">Clear ${cr?"this score":"rating"}</button><button class="lnk" data-a="di">Use direct input</button></div><div id="rdw" hidden><input id="rd" type="text" placeholder="Type 86 for 8.6" inputmode="decimal" autocomplete="off" maxlength="5"></div>`+
  (edit?`<div class="grp" style="margin-top:18px">${e.img?`<button class="lr red" data-a="rmi">Remove picture</button>`:""}<button class="lr red" data-a="de">Delete ${E}</button></div>`:"")}
 
 
@@ -1281,11 +1286,12 @@ function formSheet(c){const n=!c,p=POS||(c&&c.poster);return(n?mh("New chart",tb
 
 
 
-const bktSheet=()=>mh("Rating buckets","",tb("xs","Done","b"))+`<p class="mut" style="margin:0 4px 8px">Each rating range gets its own name and colour, from 0.0 to 10. Changes save automatically.</p>${presH()}`+BT.map((b,k)=>`<div class="card" style="border-left:6px solid ${esc(b[1])}"><div class="row"><input type="color" value="${esc(b[1])}" data-bi="${k}" data-bp="1"><input class="sp" value="${esc(b[0])}" data-bi="${k}" data-bp="0"><button data-a="bd" data-i="${k}">✕</button></div><div class="row" style="margin-top:8px"><input type="number" step="0.1" min="0" max="10" value="${b[2]}" data-bi="${k}" data-bp="2"><span class="mut">to</span><input type="number" step="0.1" min="0" max="10" value="${b[3]}" data-bi="${k}" data-bp="3"><select data-bi="${k}" data-bp="4">${[["a","Auto"],["w","White"],["k","Black"]].map(o=>`<option value="${o[0]}"${b[4]===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div></div>`).join("")+`<div class="row"><button data-a="ba">Add bucket</button><button data-a="br">Reset</button></div>`;
+const bktSheet=()=>mh("Rating buckets","",tb("xs","Done","b"))+`<p class="mut" style="margin:0 4px 8px">Each rating range gets its own name and colour, from 0.0 to 10. Changes save automatically.</p>${presH()}`+BT.map((b,k)=>`<div class="card" style="border-left:6px solid ${esc(b[1])}"><div class="row"><input type="color" value="${esc(b[1])}" data-bi="${k}" data-bp="1"><input class="sp" value="${esc(b[0])}" data-bi="${k}" data-bp="0"><button data-a="bd" data-i="${k}">✕</button></div><div class="row" style="margin-top:8px"><input type="number" step="0.1" min="0" max="10" value="${b[2]}" data-bi="${k}" data-bp="2"><span class="mut">to</span><input type="number" step="0.1" min="0" max="10" value="${b[3]}" data-bi="${k}" data-bp="3"><select data-bi="${k}" data-bp="4">${[["a","Auto"],["w","White"],["k","Black"]].map(o=>`<option value="${o[0]}"${b[4]===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div></div>`).join("")+`<div class="row"><button data-a="ba">Add bucket</button><button data-a="br">Reset</button></div><div class="sec" style="margin-top:22px">My presets</div><p class="mut" style="margin:0 4px 8px">The buckets above are your default. Save them as a preset, then pick a preset for any chart in its Structure tab.</p>${(S.bps||[]).length?`<div class="grp">${S.bps.map((p,i)=>`<div class="lr"><span class="sp"><b>${esc(p.name)}</b><span style="display:flex;gap:3px;margin-top:5px">${p.bk.map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span><button class="tb" data-a="bpu" data-i="${i}">Use</button><button class="tb" data-a="bpd" data-i="${i}">Delete</button></div>`).join("")}</div>`:""}<div class="grp"><label class="lr fl"><span>Name</span><input id="bpn" placeholder="My preset" maxlength="30" autocomplete="off"></label></div><button class="btn" data-a="bsv" style="margin-top:0">Save as preset</button>`;
 
 
 
-const dataSheet=()=>{const n=S.charts.length,e=S.charts.reduce((a,c)=>a+eps(c).length,0),kb=Math.round(JSON.stringify(S).length/1024);return mh("Data & storage","",tb("xs","Done","b"))+`<div class="grp"><div class="lr"><span class="sp"><b>Saved to your account</b><span class="mut" style="display:block" id="cls">${cloudText()}</span></span>${cloudOn()&&CL.last&&!CL.err?`<span class="or">${ic("ok")}</span>`:""}</div><div class="lr"><span class="sp"><b>On this device</b><span class="mut" style="display:block" id="svs">${svText()}</span></span><span class="or">${ic("ok")}</span></div><div class="lr"><span class="sp">Library</span><span class="mut">${n} chart${n===1?"":"s"} · ${e} ${e===1?"entry":"entries"} · ${kb<1024?kb+" KB":(kb/1024).toFixed(1)+" MB"}</span></div></div><div class="sec">Data backup</div><div class="grp"><button class="lr" data-a="dbk"><span class="ico" style="background:#34c759">${ic("dl")}</span><span class="sp"><b>Data backup</b><span class="mut" style="display:block">Download a small JSON with all your graphs (a few KB). Transfer it to another device and restore there to keep the same account.</span></span></button><button class="lr" data-a="ex"><span class="sp">Full backup (with pictures)</span>${ic("dl")}</button><label class="lr"><span class="sp">Restore / import backup</span>${ic("chev")}<input class="vh" id="rbf" type="file" accept=".json,application/json"></label></div><div class="ft">Data backup is a small file with your charts. Full backup also embeds pictures and can be larger. Restore replaces the library on this device; use Import from Settings to add charts without replacing everything.</div><div class="grp"><button class="lr" data-a="csn"><span class="sp">Sync now</span></button></div><div class="grp"><button class="lr red" data-a="ers"><span class="sp">Erase all data…</span></button></div>`};
+const isMob=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+const dataSheet=()=>{const n=S.charts.length,e=S.charts.reduce((a,c)=>a+eps(c).length,0),kb=Math.round(JSON.stringify(S).length/1024),g=window.RGC&&RGC.isG();return mh("Backup & sync","",tb("xs","Done","b"))+`<div class="grp"><div class="lr"><span class="sp"><b>${g?"Google Drive":"Saved to your account"}</b><span class="mut" style="display:block" id="cls">${cloudText()}</span></span>${g&&/^Synced/.test(cloudText())?`<span class="or">${ic("ok")}</span>`:""}</div><div class="lr"><span class="sp"><b>On this device</b><span class="mut" style="display:block" id="svs">${svText()}</span></span><span class="or">${ic("ok")}</span></div><div class="lr"><span class="sp">Library</span><span class="mut">${n} chart${n===1?"":"s"} · ${e} ${e===1?"entry":"entries"} · ${kb<1024?kb+" KB":(kb/1024).toFixed(1)+" MB"}</span></div>${g?`<button class="lr" data-a="csn"><span class="sp">Sync now</span></button>`:""}</div><div class="ft">${g?"Everything syncs to your Google Drive automatically, so your charts follow you to every device you sign in on.":"Sign in with Google to sync your charts between devices."}</div><div class="sec">Backup file (optional)</div><div class="grp"><button class="lr" data-a="dbk"><span class="ico" style="background:#34c759">${ic("dl")}</span><span class="sp"><b>Export backup</b><span class="mut" style="display:block">A file with all your charts and pictures, kept wherever you like.</span></span></button>${isMob()?"":`<button class="lr" data-a="ex"><span class="sp">Full backup (full-size pictures)</span>${ic("dl")}</button>`}<label class="lr"><span class="sp">Restore backup</span>${ic("chev")}<input class="vh" id="rbf" type="file" accept=".json,application/json"></label></div><div class="ft">Restoring replaces the library on this device. To add charts without replacing everything, use Import.</div>${g?"":`<div class="grp"><button class="lr" data-a="csn"><span class="sp">Sync now</span></button></div>`}<div class="grp"><button class="lr red" data-a="ers"><span class="sp">Erase all data…</span></button></div>`};
 
 
 
@@ -1314,7 +1320,7 @@ const sortSheet=()=>{const f=S.filter||"all";return mh("Sort & filter","",tb("xr
 
 
 
-const setV=()=>bigNb("Settings","","")+`<div class="grp"><button class="lr" data-a="ma"><span class="av" style="width:56px;height:56px;font-size:22px">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Set up your profile")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"Edit profile"}</span></span>${ic("chev")}</button></div><div class="sec">Ratings</div><div class="grp">${ar("mi","dl","Import","","#0a84ff")}${ar("mb","bar","Rating chart","Buckets","#ff8c20")}</div><div class="sec">Customize</div><div class="grp"><div class="lr"><span class="sp">Charts per row<span class="mut" style="display:block">${colsN()} across</span></span><div class="stp"><button data-a="cm" aria-label="Fewer per row">−</button><button data-a="cplus" aria-label="More per row">+</button></div></div><label class="lr"><span class="sp">Recently edited first<span class="mut" style="display:block">Charts you work on stay on top</span></span><input type="checkbox" id="rec2" ${S.recent!==false?"checked":""}></label><button class="lr" data-a="srt"><span class="sp">Sort and filter</span><span class="mut">${(S.order||"new")==="new"?"Newest first":"Oldest first"}</span>${ic("chev")}</button></div><div class="sec">Appearance</div><div class="grp">${ar("mt","pal","Theme",THN[S.theme==="light"?"light":"pear"],"#5e5ce6")}</div><div class="sec">Data</div><div class="grp">${ar("dt","cloud","Data & storage",cloudShort(),"#34c759")}</div><div class="sec">Legal</div><div class="grp">${ar("tos","doc","Terms of Service","","#8e8e93")}${ar("prv","lock","Privacy Policy","","#8e8e93")}</div><div class="sec">About</div><div class="grp">${ar("ab","info","About RateGraph",APP.version,"#8e8e93")}</div><div class="ft" style="margin-top:-10px">${APP.name} is inspired by Series Graph and is not affiliated with it.</div>`;
+const setV=()=>bigNb("Settings","","")+`<div class="grp"><button class="lr" data-a="ma"><span class="av" style="width:56px;height:56px;font-size:22px">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Set up your profile")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"Edit profile"}</span></span>${ic("chev")}</button></div><div class="sec">Ratings</div><div class="grp">${ar("mi","dl","Import","","#0a84ff")}${ar("mb","bar","Rating chart","Buckets","#ff8c20")}</div><div class="sec">Customize</div><div class="grp"><div class="lr"><span class="sp">Charts per row<span class="mut" style="display:block">${colsN()} across</span></span><div class="stp"><button data-a="cm" aria-label="Fewer per row">−</button><button data-a="cplus" aria-label="More per row">+</button></div></div><label class="lr"><span class="sp">Recently edited first<span class="mut" style="display:block">Charts you work on stay on top</span></span><input type="checkbox" id="rec2" ${S.recent!==false?"checked":""}></label><button class="lr" data-a="srt"><span class="sp">Sort and filter</span><span class="mut">${(S.order||"new")==="new"?"Newest first":"Oldest first"}</span>${ic("chev")}</button></div><div class="sec">Appearance</div><div class="grp">${ar("mt","pal","Theme",THN[S.theme==="light"?"light":"pear"],"#5e5ce6")}</div><div class="sec">Data</div><div class="grp">${ar("dt","cloud","Backup & sync",window.RGC&&RGC.isG()?(RGC.text().startsWith("Synced")?"On":"Paused"):cloudShort(),"#34c759")}</div><div class="sec">Legal</div><div class="grp">${ar("tos","doc","Terms of Service","","#8e8e93")}${ar("prv","lock","Privacy Policy","","#8e8e93")}</div><div class="sec">About</div><div class="grp">${ar("ab","info","About RateGraph",APP.version,"#8e8e93")}</div><div class="ft" style="margin-top:-10px">${APP.name} is inspired by Series Graph and is not affiliated with it.</div>`;
 
 
 
@@ -1338,11 +1344,49 @@ const gridTab=c=>{const inv=!!V.inv,n=c.seasons.length,m=Math.max(1,...c.seasons
 
 
 
+
+
+/* ===== v1.1.2: mouse wheel, hold +/-, direct input ===== */
+/* "3" -> 3.0, "86" -> 8.6, "96" -> 9.6, "10" -> 10, "8.6" and "8,6" work too */
+function parseRate(x){x=String(x).trim().replace(",",".");if(!x)return null;if(x.includes(".")){const v=parseFloat(x);return isNaN(v)?null:clampT(v)}const d=x.replace(/\D/g,"");if(!d)return null;if(d.length===1)return +d;if(d==="10"||d==="100")return 10;return clampT(+(d[0]+"."+d[1]))}
+(()=>{let d=null,stop=0,hold=null,rep=null;
+ const end=()=>{if(!d)return;const w=d.w,m=d.m;d=null;w.classList.remove("drag");if(m){w.style.scrollSnapType="";w.scrollTo({left:Math.round(w.scrollLeft/WPX)*WPX,behavior:"smooth"});stop=Date.now()}};
+ document.addEventListener("pointerdown",ev=>{const tg=ev.target&&ev.target.closest?ev.target:null;if(!tg)return;
+  const f=tg.closest('[data-a="ft"]');if(f&&ev.button===0){const st=()=>setRT(clampT((RT==null?7:RT)+parseFloat(f.dataset.d)),1);st();hold=setTimeout(()=>{rep=setInterval(st,55)},420);return}
+  if(ev.pointerType!=="mouse"||ev.button!==0)return;const w=tg.closest("#wh");if(!w)return;d={w,x:ev.clientX,s:w.scrollLeft,m:false};WP=false},true);
+ document.addEventListener("pointermove",ev=>{if(!d)return;const dx=ev.clientX-d.x;if(!d.m&&Math.abs(dx)>3){d.m=true;d.w.style.scrollSnapType="none";d.w.classList.add("drag")}if(d.m){d.w.scrollLeft=d.s-dx;ev.preventDefault()}},true);
+ const stopHold=()=>{clearTimeout(hold);clearInterval(rep);hold=rep=null};
+ ["pointerup","pointercancel","blur"].forEach(n=>(n==="blur"?window:document).addEventListener(n,()=>{stopHold();end()},true));
+ document.addEventListener("click",ev=>{const t=ev.target&&ev.target.closest?ev.target:null;if(!t)return;
+  if(t.closest('[data-a="ft"]')&&ev.detail>0){ev.stopPropagation();ev.preventDefault();return}
+  if(stop&&Date.now()-stop<300&&t.closest("#wh")){ev.stopPropagation();ev.preventDefault()}stop=0},true);
+ document.addEventListener("wheel",ev=>{const w=ev.target&&ev.target.closest&&ev.target.closest("#wh");if(!w)return;ev.preventDefault();w.scrollLeft+=Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?ev.deltaX:ev.deltaY},{passive:false,capture:true});
+ document.addEventListener("keydown",ev=>{if(!$("#wh")||/INPUT|TEXTAREA|SELECT/.test((ev.target||{}).tagName))return;if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();setRT(clampT((RT==null?7:RT)+(ev.key==="ArrowRight"?1:-1)*(ev.shiftKey?1:.1)),1)}});
+ document.addEventListener("focusout",ev=>{if(ev.target&&ev.target.id==="rd"&&RT!=null)ev.target.value=RT.toFixed(1)});
+})();
+/* ===== v1.1.2: bucket presets + history ===== */
+const bpkSheet=c=>mh("Rating buckets","",tb("xs","Done","b"))+`<p class="mut" style="margin:0 4px 8px">Choose the buckets this chart uses. Your default comes from Settings, Rating buckets.</p><div class="grp"><button class="lr" data-a="bpick" data-i="-1"><span class="sp"><b>Default (your buckets)</b><span style="display:flex;gap:3px;margin-top:5px">${(S.bk||DB).map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${c.bks?"":ic("ok")}</button>${(S.bps||[]).map((p,i)=>`<button class="lr" data-a="bpick" data-i="${i}"><span class="sp"><b>${esc(p.name)}</b><span style="display:flex;gap:3px;margin-top:5px">${p.bk.map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${JSON.stringify(p.bk)===JSON.stringify(c.bks)?ic("ok"):""}</button>`).join("")}</div>`;
+const HISTORY=[
+ ["1.1.2","Bucket presets: save your buckets and pick one for each chart in Structure.","Import no longer asks for a name, accepts several files, and has two AI prompts: one chart or many.","Backup & sync replaces Data & storage. Syncing is automatic, and backups work on phones.","Rating wheel works with a mouse, hold + and −, and type 86 for 8.6.","Watched and played dates moved to Structure.","History in About. Terms, Privacy and profile fixes."],
+ ["1.1.1","Films and games have new rating features and a Detailed button. Scores are the average of what you rated.","Previews show a breakdown of what was rated.","Watched and played dates, shown in previews with the date the chart was made."],
+ ["1.1.0","New logo and app icon everywhere.","The layout adapts to phones, tablets, laptops and widescreens.","What’s new popup. Fixed looks and script bugs."],
+ ["1.0.9","Sign in with Google. Charts are saved in your own Google Drive and follow you between devices.","Terms of Service and Privacy Policy pages."],
+ ["1.0.5","Data backup, restore on another device, multi-chart import."],
+ ["1.0.0","First release: rate every episode, film and game, heatmap charts, themes, rating buckets, import and share images."]];
+const histSheet=()=>mh("History","",tb("xs","Done","b"))+HISTORY.map(h=>`<div class="sec">Version ${h[0]}</div><div class="grp">${h.slice(1).map(t=>`<div class="lr"><span class="sp">${esc(t)}</span></div>`).join("")}</div>`).join("");
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+ if(a==="hst"){openSheet("hst",histSheet());return}
+ if(a==="bsv"){const n=($("#bpn").value||"").trim()||"Preset "+((S.bps||[]).length+1);S.bps=[...(S.bps||[]),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,bk:JSON.parse(JSON.stringify(BT))}];save();$("#sh").innerHTML=bktSheet();toast("Preset saved");return}
+ if(a==="bpu"){const p=(S.bps||[])[i];if(p){BT=JSON.parse(JSON.stringify(p.bk));liveBk();$("#sh").innerHTML=bktSheet();toast("Now your default")}return}
+ if(a==="bpd"){S.bps=(S.bps||[]).filter((_,k)=>k!==i);save();$("#sh").innerHTML=bktSheet();return}
+ if(a==="bpk"){const c=cur();if(c)openSheet("bpk",bpkSheet(c));return}
+ if(a==="bpick"){const c=cur();if(!c)return;if(i<0)delete c.bks;else if(S.bps[i])c.bks=JSON.parse(JSON.stringify(S.bps[i].bk));c.updatedAt=Date.now();save();closeSheet();render()}
+});
 /* ===== v1.1.1: feature breakdown + dates ===== */
 const fmtD=v=>{if(!v)return"";const d=typeof v==="number"?new Date(v):new Date(+String(v).slice(0,4),+String(v).slice(5,7)-1,+String(v).slice(8,10));return isNaN(d)?"":d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})};
 const featH=c=>{const cr=critOf(c);if(!cr)return"";const rows=cr.map(x=>{const v=eps(c).map(e=>e.sc&&e.sc[x[0]]).filter(y=>y!=null);return v.length?[x[1],Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10]:null}).filter(Boolean);
  if(!rows.length)return"";return`<div class="sec" style="margin:18px 0 8px">How it was rated</div><div class="grp fb">${rows.map(r=>`<div class="fr"><span>${esc(r[0])}</span><i><u style="width:${r[1]*10}%;background:${col(r[1])}"></u></i><b style="color:${col(r[1])}">${r[1].toFixed(1)}</b></div>`).join("")}</div>`};
-const datesH=c=>{const w=eps(c).map(e=>e.w).filter(Boolean).sort(),m=c.createdAt?fmtD(c.createdAt):"",verb=c.kind==="game"?"Played":"Watched";
+const datesH=c=>{const w=[...c.seasons.map(x=>x.w),...eps(c).map(e=>e.w)].filter(Boolean).sort(),m=c.createdAt?fmtD(c.createdAt):"",verb=c.kind==="game"?"Played":"Watched";
  const wt=w.length?(w[0]===w[w.length-1]?fmtD(w[0]):fmtD(w[0])+" – "+fmtD(w[w.length-1])):"";if(!m&&!wt)return"";
  return`<div class="grp" style="margin-top:26px">${wt?`<div class="lr"><span class="sp">${verb}</span><span class="mut">${wt}</span></div>`:""}${m?`<div class="lr"><span class="sp">Chart made</span><span class="mut">${m}</span></div>`:""}</div>`};
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest('[data-a="dtl"]');if(b){saveEp();DET=!DET;showEp()}});
@@ -1382,7 +1426,7 @@ function liveDet(){const c=cur();if(!c||SHK!=="det")return;const n=$("#fn");if(n
 async function hqPick(f){const c=cur();if(!c||!f)return;toast("Updating poster…");const h=await hqStore(f);if(!h){toast("Couldn’t read that picture");return}c.hq=h;const u=await upl(f,360,540);if(u)c.poster=u;save();toast("Poster updated");render()}
 
 /* Compact data backup: all graphs in one small JSON (no embedded images) + optional account for cross-device login */
-async function dataBackup(){const cs=S.charts.map(c=>{const o={...c};if(o.hq&&(o.hq.startsWith("img:")||o.hq.startsWith("data:")))o.hq=null;return o});const acc=ACTIVE?ACCS.list.find(a=>a.u===ACTIVE):null;const payload={app:APP.name,schema:3,kind:"data-backup",exportedAt:new Date().toISOString(),charts:cs,me:S.me?{...S.me}:null,account:acc?{u:acc.u,nick:acc.nick,salt:acc.salt,hash:acc.hash,it:acc.it,created:acc.created}:null,theme:S.theme,cols:S.cols,recent:S.recent,order:S.order,filter:S.filter,bk:S.bk};const j=JSON.stringify(payload);const kb=Math.round(j.length/1024);toast(await saveBlob("rategraph-data-"+new Date().toISOString().slice(0,10)+".json",new Blob([j],{type:"application/json"}))?`Data backup saved (${kb} KB)`:"Couldn’t save the file")}
+async function dataBackup(){const cs=S.charts.map(c=>{const o={...c};if(o.hq&&(o.hq.startsWith("img:")||o.hq.startsWith("data:")))o.hq=null;return o});const acc=ACTIVE?ACCS.list.find(a=>a.u===ACTIVE):null;const payload={app:APP.name,schema:3,kind:"data-backup",exportedAt:new Date().toISOString(),charts:cs,me:S.me?{...S.me}:null,account:acc?{u:acc.u,nick:acc.nick,salt:acc.salt,hash:acc.hash,it:acc.it,created:acc.created}:null,theme:S.theme,cols:S.cols,recent:S.recent,order:S.order,filter:S.filter,bk:S.bk};const j=JSON.stringify(payload);const kb=Math.round(j.length/1024);toast(await saveBlob("rategraph-data-"+new Date().toISOString().slice(0,10)+".json",new Blob([j],{type:"application/json"}))?`Backup saved (${kb} KB)`:"Couldn’t save the file")}
 
 /* Full backup with embedded pictures (can be large) */
 async function exportFile(){const cs=[];for(const c of S.charts){let hq=c.hq;if(hq&&hq.startsWith("img:")){const b=await IDB.get(hq);hq=b?await b2d(b):null}cs.push({...c,hq})}const j=JSON.stringify({app:APP.name,schema:3,kind:"full-backup",exportedAt:new Date().toISOString(),data:{...S,charts:cs}});toast(await saveBlob("rategraph-backup-"+new Date().toISOString().slice(0,10)+".json",new Blob([j],{type:"application/json"}))?"Full backup exported":"Couldn’t export the file")}
@@ -1408,11 +1452,12 @@ function importJson(t){const j=jsonOf(t);if(j===undefined)return undefined;/* Su
 
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e2){return false}}}
 
-const AIPROMPT=["I'm moving my ratings from another app into RateGraph. I'm attaching a screenshot of my ratings chart.","","Read every rating in the screenshot and reply with ONLY a JSON file (no explanation) in exactly this format:","","{","  \"app\": \"RateGraph\",","  \"charts\": [","    {","      \"name\": \"TITLE OF THE SHOW, FILM OR GAME\",","      \"kind\": \"series\",","      \"sl\": \"Season\",","      \"el\": \"Episode\",","      \"desc\": \"\",","      \"tags\": [],","      \"seasons\": [","        { \"name\": \"\", \"eps\": [","          { \"t\": \"\", \"r\": 8.1 },","          { \"t\": \"\", \"r\": null }","        ] }","      ]","    }","  ]","}","","Rules:","- Make one entry in \"seasons\" for every season or group, in order (T1, T2, T3...). In most charts these are the columns; if the chart is turned around they are the rows.","- Inside each season, make one entry in \"eps\" for every episode, chapter, film or game, in order from top to bottom.","- \"r\" is the rating as a number from 0 to 10 with one decimal (for example 8.1, 9.4 or 10.0). Use null if a cell is empty, locked or shows a question mark.","- Only fill in \"t\" (the title) when the title is clearly visible, otherwise leave it as an empty string.","- Set \"sl\" and \"el\" to the labels the chart uses (for example \"Turning point\" and \"Chapter\").","- Set \"kind\" to \"series\", \"film\" or \"game\".","- Double-check that you did not skip, repeat or swap any numbers.","- Give me the result as a downloadable file called chart.rategraph.json. If you can't make files, put the whole JSON in one code block instead."].join("\n");
+const AIPROMPT="I'm moving my ratings from another app into RateGraph. I'm attaching ONE screenshot (or a few screenshots of the same chart) of my ratings chart.\n\nRead every rating and reply with ONLY a JSON file (no explanation) in exactly this format:\n\n{\n  \"app\": \"RateGraph\",\n  \"charts\": [\n    {\n      \"name\": \"TITLE OF THE SHOW, FILM OR GAME\",\n      \"kind\": \"series\",\n      \"sl\": \"Season\",\n      \"el\": \"Episode\",\n      \"desc\": \"\",\n      \"tags\": [],\n      \"seasons\": [\n        { \"name\": \"\", \"eps\": [\n          { \"t\": \"\", \"r\": 8.1 },\n          { \"t\": \"\", \"r\": null }\n        ] }\n      ]\n    }\n  ]\n}\n\nRules:\n- \"charts\" has exactly ONE chart.\n- Make one entry in \"seasons\" for every season or group, in order (the columns; if the chart is turned around, the rows).\n- Inside each season, make one entry in \"eps\" for every episode, chapter, film or game, in order from top to bottom.\n- \"r\" is the rating as a number from 0 to 10 with one decimal (8.1, 9.4, 10.0). Use null if a cell is empty, locked or shows a question mark.\n- Fill in \"t\" only when the title is clearly visible, otherwise use an empty string.\n- Set \"sl\" and \"el\" to the labels the chart uses (for example \"Turning point\" and \"Chapter\").\n- Set \"kind\" to \"series\", \"film\" or \"game\".\n- Double-check that you did not skip, repeat or swap any numbers.\n- Give me the result as a downloadable file called chart.rategraph.json. If you can't make files, put the whole JSON in one code block instead.";
+const AIPROMPT_MANY="I'm moving several ratings charts from another app into RateGraph. I'm attaching screenshots. They can show different shows, films or games, and one chart can take more than one screenshot.\n\nRead every rating and reply with ONLY a JSON file (no explanation) in exactly this format:\n\n{\n  \"app\": \"RateGraph\",\n  \"charts\": [\n    {\n      \"name\": \"TITLE OF THE FIRST SHOW, FILM OR GAME\",\n      \"kind\": \"series\",\n      \"sl\": \"Season\",\n      \"el\": \"Episode\",\n      \"desc\": \"\",\n      \"tags\": [],\n      \"seasons\": [\n        { \"name\": \"\", \"eps\": [ { \"t\": \"\", \"r\": 8.1 }, { \"t\": \"\", \"r\": null } ] }\n      ]\n    },\n    {\n      \"name\": \"TITLE OF THE SECOND ONE\",\n      \"kind\": \"series\",\n      \"sl\": \"Season\",\n      \"el\": \"Episode\",\n      \"desc\": \"\",\n      \"tags\": [],\n      \"seasons\": [\n        { \"name\": \"\", \"eps\": [ { \"t\": \"\", \"r\": 7.4 } ] }\n      ]\n    }\n  ]\n}\n\nRules:\n- Put EVERY chart from my screenshots into \"charts\", one object per show, film or game. Never merge two charts and never skip one.\n- Screenshots that belong to the same chart (for example the second half of a long grid) go into the same chart object.\n- For each chart, make one entry in \"seasons\" for every season or group, in order (the columns; if the chart is turned around, the rows).\n- Inside each season, make one entry in \"eps\" for every episode, chapter, film or game, in order from top to bottom.\n- \"r\" is the rating as a number from 0 to 10 with one decimal (8.1, 9.4, 10.0). Use null if a cell is empty, locked or shows a question mark.\n- Fill in \"t\" only when the title is clearly visible, otherwise use an empty string.\n- Set \"sl\" and \"el\" to the labels each chart uses, and \"kind\" to \"series\", \"film\" or \"game\".\n- Double-check that you did not skip, repeat or swap any numbers.\n- Give me the result as ONE downloadable file called charts.rategraph.json. If you can't make files, put the whole JSON in one code block instead.";
 
-const tutSheet=()=>mh("Import with AI",tb("xr","Close"),"")+`<p class="mut" style="margin:0 4px 14px">An AI assistant can read a screenshot of your ratings and turn it into a file RateGraph understands. It takes about two minutes.</p><div class="grp">${[["Take a screenshot","Open your chart in the other app and screenshot the whole grid. If it doesn’t fit on one screen, take more than one."],["Open an AI assistant","Use Claude, ChatGPT or Gemini. Start a new chat and attach your screenshot."],["Paste this prompt","Copy it, paste it under your screenshot and send it."],["Download the file","Tap the download button on the file the AI gives you. It is called chart.rategraph.json. If it only shows code, copy the code instead."],["Import it here","Come back to RateGraph, open Settings, then Import. Choose the file, or paste the code, and tap Import."]].map((s,i)=>`<div class="stl"><b class="n">${i+1}</b><span class="sp"><b>${s[0]}</b><span class="mut" style="display:block">${s[1]}</span>${i===2?`<pre class="pr">${esc(AIPROMPT)}</pre><button class="btn" data-a="cpp" style="margin-top:10px;padding:11px">Copy the prompt</button>`:""}</span></div>`).join("")}</div><div class="ft" style="margin-top:-10px">AI can misread numbers, so check a few cells after importing. Only upload screenshots of your own ratings.</div>`;
+const tutSheet=()=>mh("Import with AI",tb("xr","Close"),"")+`<p class="mut" style="margin:0 4px 14px">An AI assistant can read a screenshot of your ratings and turn it into a file RateGraph understands. It takes about two minutes.</p><div class="grp">${[["Take a screenshot","Open your chart in the other app and screenshot the whole grid. If it doesn’t fit on one screen, take more than one. For several charts, screenshot each of them."],["Open an AI assistant","Use Claude, ChatGPT or Gemini. Start a new chat and attach your screenshot."],["Paste a prompt","Pick the one-chart prompt for a single chart, or the several-charts prompt when your screenshots show more than one. Copy it, paste it under your screenshots and send it."],["Download the file","Tap the download button on the file the AI gives you. It is called chart.rategraph.json. If it only shows code, copy the code instead."],["Import it here","Come back to RateGraph, open Settings, then Import. Choose the file, or paste the code, and tap Import. You can rename each chart later in Structure."]].map((s,i)=>`<div class="stl"><b class="n">${i+1}</b><span class="sp"><b>${s[0]}</b><span class="mut" style="display:block">${s[1]}</span>${i===2?`<b style="display:block;margin-top:12px">One chart</b><pre class="pr">${esc(AIPROMPT)}</pre><button class="btn" data-a="cpp" data-v="s" style="margin-top:10px;padding:11px">Copy the one-chart prompt</button><b style="display:block;margin-top:18px">Several charts at once</b><pre class="pr">${esc(AIPROMPT_MANY)}</pre><button class="btn" data-a="cpp" data-v="m" style="margin-top:10px;padding:11px">Copy the several-charts prompt</button>`:""}</span></div>`).join("")}</div><div class="ft" style="margin-top:-10px">AI can misread numbers, so check a few cells after importing. Only upload screenshots of your own ratings.</div>`;
 
-const impSheet=()=>mh("Import",tb("xr","Close"),`<button class="tb" data-a="itu" aria-label="How to import with AI">${ic("info")}</button>`)+`<p class="mut" style="margin:0 4px 14px">Bring ratings over from a file. Works with IMDb ratings exports, any CSV with title, rating, season and episode columns, RateGraph data backups (one or many graphs), and the JSON an AI makes from a screenshot. Multi-graph JSON files add every chart from the file.</p><div class="grp"><button class="lr" data-a="itu"><span class="ico" style="background:#5e5ce6">${ic("info")}</span><span class="sp"><b>Import with AI</b><span class="mut" style="display:block">Step by step: from a screenshot to a file</span></span>${ic("chev")}</button><label class="lr"><span class="sp">Choose a file</span>${ic("chev")}<input class="vh" id="imf" type="file" accept=".csv,.json,.txt,text/csv"></label></div><textarea id="imt" rows="3" placeholder="Or paste CSV or JSON here" style="background:var(--card);border-radius:12px;margin-bottom:12px"></textarea><button class="btn" data-a="go" style="margin-top:0">Import file or text</button><div class="sec" style="margin-top:28px">Type in a chart</div><div class="grp"><label class="lr fl"><span>Name</span><input id="gn" placeholder="Made in Abyss" autocomplete="off"></label></div><textarea id="gt" rows="5" placeholder="One line per season. Separate ratings with spaces. Use ? for not rated.&#10;8.1 9.4 8.5&#10;8.4 8.2 ? 9.4" style="background:var(--card);border-radius:12px;margin-bottom:12px"></textarea><button class="btn" data-a="gi" style="margin-top:0">Create chart</button><div class="ft" style="margin-top:12px">Series Graph has no export for custom charts and its terms don’t allow other apps to copy its pages automatically, so there is no link import. Typing or using the AI guide keeps things within the rules.</div>`;
+const impSheet=()=>mh("Import",tb("xr","Close"),`<button class="tb" data-a="itu" aria-label="How to import with AI">${ic("info")}</button>`)+`<p class="mut" style="margin:0 4px 14px">Bring ratings over from a file. Works with IMDb ratings exports, any CSV with title, rating, season and episode columns, RateGraph data backups (one or many graphs), and the JSON an AI makes from a screenshot. Choose several files, or a file with many charts, to add them all at once. You can rename charts later in Structure.</p><div class="grp"><button class="lr" data-a="itu"><span class="ico" style="background:#5e5ce6">${ic("info")}</span><span class="sp"><b>Import with AI</b><span class="mut" style="display:block">Step by step: from a screenshot to a file</span></span>${ic("chev")}</button><label class="lr"><span class="sp">Choose a file</span>${ic("chev")}<input class="vh" id="imf" type="file" multiple accept=".csv,.json,.txt,text/csv"></label></div><textarea id="imt" rows="3" placeholder="Or paste CSV or JSON here" style="background:var(--card);border-radius:12px;margin-bottom:12px"></textarea><button class="btn" data-a="go" style="margin-top:0">Import file or text</button><div class="sec" style="margin-top:28px">Type in a chart</div><textarea id="gt" rows="5" placeholder="One line per season. Separate ratings with spaces. Use ? for not rated.&#10;8.1 9.4 8.5&#10;8.4 8.2 ? 9.4" style="background:var(--card);border-radius:12px;margin-bottom:12px"></textarea><button class="btn" data-a="gi" style="margin-top:0">Create chart</button><div class="ft" style="margin-top:12px">Series Graph has no export for custom charts and its terms don’t allow other apps to copy its pages automatically, so there is no link import. Typing or using the AI guide keeps things within the rules.</div>`;
 
 /* ---- share image: sharp, darker, shadowed, movable ---- */
 function lg(g,x,y,w,d){g.font=`600 24px ${F2}`;let cx=x;BK().slice().sort((a,b)=>b[2]-a[2]).forEach(b=>{const tw=g.measureText(b[0]).width+40;if(cx>x&&cx+tw>x+w){cx=x;y+=38}if(d){g.fillStyle=b[1];g.beginPath();g.arc(cx+9,y-8,9,0,7);g.fill();T(g,b[0],cx+26,y,300,`600 24px ${F2}`,"#f3f1ea")}cx+=tw});return y+38}
@@ -1482,7 +1527,7 @@ async function flush(){clearTimeout(PT);if(!DIRTY||!ACTIVE){await SAVE_QUEUE;ret
 async function enterLocal(u){ACTIVE=u;let st=null;try{st=await IDB.get("state:"+u)}catch(e){}if(!st||!Array.isArray(st.charts)){try{st=JSON.parse(localStorage.getItem(K+":"+u))}catch(e){}}S=st&&Array.isArray(st.charts)?st:freshS();migrate();const a=ACCS.list.find(x=>x.u===u)||{};if(!S.me)S.me={nick:a.nick||u,username:u,icon:null,ico:null,hidden:false,terms:null,createdAt:a.created||Date.now(),updatedAt:Date.now()};S.me.username=u;ME={...S.me}}
 async function loadStore(){try{await IDB.open()}catch(e){}ACCS=(await accGet())||{v:1,active:null,list:[]};if(window.RG_CONFIG&&RG_CONFIG.clientId&&window.google){/* fresh start: drop password accounts and pre-account data. Google accounts are kept. */for(const a of ACCS.list.filter(x=>!x.google)){try{await IDB.del("state:"+a.u);localStorage.removeItem(K+":"+a.u)}catch(e){}}ACCS.list=ACCS.list.filter(x=>x.google);try{await IDB.del("state");localStorage.removeItem(K);localStorage.removeItem("rg.acc")}catch(e){}await saveAccs()}let lg=null;try{lg=await IDB.get("state")}catch(e){}if(!lg||!Array.isArray(lg.charts)){try{const r=JSON.parse(localStorage.getItem(K));if(r&&Array.isArray(r.charts))lg=r}catch(e){}}LEG=lg&&Array.isArray(lg.charts)?lg:null;
  if(ACCS.active&&ACCS.list.some(a=>a.u===ACCS.active))await enterLocal(ACCS.active);else{ACTIVE=null;S=LEG||freshS();migrate();ME=null}
- AUTH=ACTIVE?null:(ACCS.list.length?"signin":(LEG&&LEG.me?"finish":"signup"));applyTheme()}
+ AUTH=ACTIVE?((ACTIVE.startsWith("g:")&&!(S.me&&S.me.claimed))?"signin":null):(ACCS.list.length?"signin":(LEG&&LEG.me?"finish":"signup"));applyTheme()}
 function initClaude(){return(async()=>{if(!window.claude)return;try{const c=window.claude,u=await tm(c.use("user"),4000),d=await tm(c.use("db"),4000);AS=await tm(c.use("assets"),4000);if(u&&d){DBH=d;UID=await tm(u.id(),4000);CANW=await tm(u.can("data.write"),4000)}}catch(e){}})()}
 async function afterEnter(){await CINIT;if(DBH&&UID){try{const p=await tm(DBH.doc("profiles/"+UID).get(),6000);if(p&&p.exists&&(!p.data().username||p.data().username===ACTIVE))mergeProfile(p.data())}catch(e){}NEED=needTerms();render();if(ME)sync();await cloudPull();applyTheme();render()}gcImgs();if(!AUTH&&!NEED)setTimeout(maybeWhatsNew,350)}
 async function boot(){CINIT=initClaude();await loadStore();NEED=!AUTH&&needTerms();applyTheme();render();if(!AUTH){await afterEnter();if(!NEED)setTimeout(maybeWhatsNew,350)}}
@@ -1528,7 +1573,7 @@ async function eraseAll(){const e=m=>{const x=$("#derr");if(x)x.textContent=m},a
  try{await IDB.del("state:"+u);localStorage.removeItem(K+":"+u)}catch(x){}
  ACCS.list=ACCS.list.filter(x=>x.u!==u);ACCS.active=null;await saveAccs();ACTIVE=null;ME=null;S=freshS();PEOPLE=[];COM=[];DC=new Set();DD=new Set();V={p:"home",id:null,t:"eps",s:0};AUTH=ACCS.list.length?"signin":"signup";closeRaw();render();toast("Account deleted")}
 async function register(){const ag=$("#agree");if(!ag||!ag.checked){toast("Agree to the terms to continue");return}if(ME){ME.terms=LEGAL.v;ME.updatedAt=Date.now();S.me={...ME};NEED=false;save();render();setTimeout(maybeWhatsNew,350)}}
-const acctSheet2=()=>{const M=ME||{nick:"",username:""};return mh("Account","",tb("xs","Done","b"))+`<label class="avl"><span class="av xl" id="avp">${avIn(M.icon,M.nick)}</span><input class="vh" id="ai" type="file" accept="image/*"><span class="tb">Choose photo</span></label><div class="grp"><label class="lr fl"><span>Nickname</span><input id="an" value="${esc(M.nick)}" maxlength="30" placeholder="Required" autocomplete="off"></label><div class="lr fl"><span>Username</span><span class="mut">@${esc(M.username||ACTIVE||"")} · locked</span></div></div><div class="grp">${M.createdAt?`<div class="lr"><span class="sp">Member since</span><span class="mut">${new Date(M.createdAt).toLocaleDateString([],{month:"long",year:"numeric"})}</span></div>`:""}<div class="lr"><span class="sp">Saved to</span><span class="mut">${cloudOn()?"Your online account":"This device"}</span></div>${window.RGC?RGC.row():""}</div>${DBH?`<div class="grp"><label class="lr"><span class="sp">Show me in Browse<span class="mut" style="display:block">Let other people find your profile</span></span><input type="checkbox" id="ah" ${M.hidden?"":"checked"}></label></div>`:""}<div class="grp">${window.RGC&&RGC.isG()?"":`<button class="lr" data-a="cpw"><span class="ico" style="background:#5e5ce6">${ic("key")}</span><span class="sp">Change password</span>${ic("chev")}</button>`}<button class="lr" data-a="sgo"><span class="ico" style="background:#8e8e93">${ic("out")}</span><span class="sp">Sign out</span></button></div><div class="grp"><button class="lr red" data-a="ers"><span class="sp">Delete account…</span></button></div><div class="ft">${cloudOn()?"Changes save automatically to your online account.":"Changes save on this device. Cross-device sync requires an online server connection."}</div>`};
+const acctSheet2=()=>{const M=ME||{nick:"",username:""};return mh("Account","",tb("xs","Done","b"))+`<label class="avl"><span class="av xl" id="avp">${avIn(M.icon,M.nick)}</span><input class="vh" id="ai" type="file" accept="image/*"><span class="tb">Choose photo</span></label><div class="grp"><label class="lr fl"><span>Nickname</span><input id="an" value="${esc(M.nick)}" maxlength="30" placeholder="Required" autocomplete="off"></label><div class="lr fl"><span>Username</span><span class="mut">${M.username&&!M.username.startsWith("g:")?"@"+esc(M.username)+" · locked":"Not set"}</span></div></div><div class="grp">${M.createdAt?`<div class="lr"><span class="sp">Member since</span><span class="mut">${new Date(M.createdAt).toLocaleDateString([],{month:"long",year:"numeric"})}</span></div>`:""}<div class="lr"><span class="sp">Saved to</span><span class="mut">${window.RGC&&RGC.isG()?"Google Drive":cloudOn()?"Your online account":"This device"}</span></div>${window.RGC?RGC.row():""}</div>${DBH?`<div class="grp"><label class="lr"><span class="sp">Show me in Browse<span class="mut" style="display:block">Let other people find your profile</span></span><input type="checkbox" id="ah" ${M.hidden?"":"checked"}></label></div>`:""}<div class="grp">${window.RGC&&RGC.isG()?"":`<button class="lr" data-a="cpw"><span class="ico" style="background:#5e5ce6">${ic("key")}</span><span class="sp">Change password</span>${ic("chev")}</button>`}<button class="lr" data-a="sgo"><span class="ico" style="background:#8e8e93">${ic("out")}</span><span class="sp">Sign out</span></button></div><div class="grp"><button class="lr red" data-a="ers"><span class="sp">Delete account…</span></button></div><div class="ft">${window.RGC&&RGC.isG()?"Changes sync automatically to your Google Drive.":cloudOn()?"Changes save automatically to your online account.":"Changes save on this device. Sign in with Google to sync them to your Drive."}</div>`};
 async function gcImgs(){try{const used=new Set(S.charts.map(c=>c.hq).filter(x=>x&&x.startsWith("img:"))),add=st=>{if(st&&st.charts)st.charts.forEach(c=>{if(c.hq&&c.hq.startsWith("img:"))used.add(c.hq)})};add(LEG);for(const a of ACCS.list){if(a.u!==ACTIVE)add(await IDB.get("state:"+a.u))}for(const k of await IDB.keys())if(typeof k==="string"&&k.startsWith("img:")&&!used.has(k))await IDB.del(k)}catch(e){}}
 /* ---- backup to the account (each account has its own files) ---- */
 async function cloudPush(){if(!cloudOn()||CL.busy||!ACTIVE)return;CL.busy=true;const col=DBH.collection("data/users/"+UID),P=CP();
@@ -1553,7 +1598,8 @@ async function cloudPull(){if(!cloudOn()||!ACTIVE)return;
 function stats(){let n=0,sum=0;const d=new Array(11).fill(0),sm=new Array(11).fill(0);for(const c of S.charts)for(const s of c.seasons)for(const e of s.eps)if(e.r!=null){n++;sum+=e.r;const k=e.r>=10?10:Math.floor(e.r);d[k]++;sm[k]+=e.r}
  if(!n)return"";const open=S.statsOpen!==false,mx=Math.max(...d);let rows="";for(let k=10;k>=0;k--)if(d[k])rows+=`<div class="rg"><span>${k===10?"10":k+".0–"+k+".9"}</span><div><i style="width:${Math.max(5,d[k]/mx*100)}%;--c:${col(sm[k]/d[k])}"></i></div><b>${d[k]} <small>rated</small></b></div>`;
  return`<div class="card stc${open?"":" shut"}"><div class="st"><div><b>${n}</b><span class="mut">rated</span></div><div><b>${S.charts.length}</b><span class="mut">chart${S.charts.length===1?"":"s"}</span></div><div><b>${(sum/n).toFixed(1)}</b><span class="mut">average</span></div><button class="gb2 fold" data-a="stt" aria-label="Show or hide the ratings breakdown">${ic("chevup")}</button></div><div class="fw"><div><div class="sec" style="margin:0 0 10px">Ratings</div><div class="rng">${rows}</div></div></div></div>`}
-function render(){const sh=V.p==="share",pub=!!V.ro&&V.p==="chart",gate=!!(AUTH||NEED);document.body.classList.toggle("ro",!!V.ro);document.body.classList.toggle("ghost",pub&&!gate);const m=$("main"),k=V.p+"|"+(V.id||"")+"|"+(V.pid||"")+"|"+(V.ro?"r":"")+(AUTH||"")+(NEED?"n":""),ch=k!==LK;LK=k;
+let LASTB=null;
+function render(){try{const _c=V.p==="chart"?cur():null;ACTB=_c&&_c.bks||null}catch(e){ACTB=null}if(ACTB!==LASTB){LASTB=ACTB;BKR=null;CC.clear()}const sh=V.p==="share",pub=!!V.ro&&V.p==="chart",gate=!!(AUTH||NEED);document.body.classList.toggle("ro",!!V.ro);document.body.classList.toggle("ghost",pub&&!gate);const m=$("main"),k=V.p+"|"+(V.id||"")+"|"+(V.pid||"")+"|"+(V.ro?"r":"")+(AUTH||"")+(NEED?"n":""),ch=k!==LK;LK=k;
  m.innerHTML=AUTH?authView():NEED?regView():sh?shareV():V.p==="comm"?comm2():V.p==="person"?personV():V.p==="set"?setV():V.p==="home"||!cur()?home():chart();
  if(ch){m.classList.remove("in");void m.offsetWidth;m.classList.add("in");if(scrollY>0)scrollTo(0,0)}
  const nv=$("#nav");nv.hidden=gate||sh;nv.innerHTML=nv.hidden?"":navH();if(sh&&!gate)paintShare()}
@@ -1566,7 +1612,7 @@ const BOOTED=boot();
 (()=>{
 const SCOPE="https://www.googleapis.com/auth/drive.appdata",API="https://www.googleapis.com/drive/v3/",UP="https://www.googleapis.com/upload/drive/v3/files/",CID=(window.RG_CONFIG||{}).clientId;
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}};
-let tok=jget("rgc.tok"),user=jget("rgc.user"),tc=null,timer=0,busy=false,dirty=true,seen=null,last="",status="Connecting…";
+let silent=false,arm=false,tok=jget("rgc.tok"),user=jget("rgc.user"),tc=null,timer=0,busy=false,dirty=true,seen=null,last="",status="Connecting…";
 const isG=()=>!!ACTIVE&&ACTIVE.startsWith("g:"),mine=()=>!!user&&ACTIVE==="g:"+user.id,live=()=>!!tok&&tok.exp>Date.now();
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
 const at=c=>c.updatedAt||c.createdAt||0;
@@ -1584,7 +1630,7 @@ function merge(l,r){
 }
 const uiBusy=()=>!$("#ov").hidden||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName);
 const soon=(ms=1500)=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
-const again="Tap Account, then Continue with Google, to sync";
+const again="Sync paused. Tap anywhere, or use Account, to resume";
 function say(t){status=t;const e=$("#cls");if(e)e.textContent=t}
 async function api(url,opt={}){
   if(!live())throw Error("auth");
@@ -1598,7 +1644,7 @@ const sig=f=>f.map(x=>x.id+":"+x.version).join();
 /* returns true when this device and Drive agree */
 async function sync(first){
   if(!mine()||(AUTH&&!first))return false;
-  if(!live()){say(again);return false}
+  if(!live()){say(again);armRefresh();return false}
   if(busy){soon();return false}
   busy=true;const owner=ACTIVE;
   try{
@@ -1655,9 +1701,9 @@ function claim(){
 function setup(){
   if(tc||!CID||!window.google)return;
   tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,
-    error_callback:()=>toast("Google sign-in was closed or blocked"),
+    error_callback:()=>{if(!silent)toast("Google sign-in was closed or blocked");silent=false},
     callback:async r=>{
-      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return toast("Tick the Google Drive box so your charts can be saved");
+      if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){const q=silent;silent=false;return q?0:toast("Tick the Google Drive box so your charts can be saved")}silent=false;
       tok={t:r.access_token,exp:Date.now()+(r.expires_in-60)*1000};jset("rgc.tok",tok);
       try{const a=(await(await api(API+"about?fields=user(displayName,emailAddress,permissionId)")).json()).user;
         user={id:a.permissionId,email:a.emailAddress,name:a.displayName};jset("rgc.user",user);
@@ -1665,7 +1711,9 @@ function setup(){
       }catch(e){console.warn(e);toast("Couldn’t reach Google Drive")}
     }});
 }
-function connect(){setup();if(!tc)return toast("Google sign-in isn’t set up yet");tc.requestAccessToken({prompt:user?"":"select_account"})}
+/* Google access lasts about an hour. The next tap after it ends asks Google for a fresh one in the background. */
+function armRefresh(){if(arm||!tc||!user)return;arm=true;const h=()=>{document.removeEventListener("pointerdown",h,true);arm=false;if(live())return;silent=true;try{tc.requestAccessToken({prompt:"none",hint:user.email})}catch(e){silent=false}};document.addEventListener("pointerdown",h,true)}
+function connect(){silent=false;setup();if(!tc)return toast("Google sign-in isn’t set up yet");tc.requestAccessToken({prompt:user?"":"select_account"})}
 const out=signOut;
 signOut=async function(){
   if(isG()){if(live()){await Promise.race([sync(true),new Promise(r=>setTimeout(r,6000))])}
@@ -1683,7 +1731,7 @@ authView=function(){
   return top("Welcome to RateGraph",window.google?"Sign in to rate and keep your charts on every device.":"Sign-in isn’t set up yet. Check your connection and reload.")
     +'<button class="btn" data-a="gsi">Continue with Google</button>'+links;
 };
-window.RGC={soon:()=>{dirty=true;if(mine())soon()},isG,
+window.RGC={now:()=>{dirty=true;sync()},soon:()=>{dirty=true;if(mine())soon()},isG,
   text:()=>mine()&&live()?status:again,
   row:()=>mine()&&live()?`<div class="lr"><span class="sp">Google account</span><span class="mut">${esc(user.email||"Connected")}</span></div>`
     :`<button class="lr" data-a="gsi"><span class="sp">Continue with Google<span class="mut" style="display:block">Resume syncing to your Drive</span></span></button>`};
@@ -1706,7 +1754,7 @@ document.addEventListener("click",async e=>{
   if(mine()){
     if(!S.me.claimed){if(live())await enter();else{AUTH="signin";render()}}
     else if(live()){await sync();render()}
-    else{say(again);toast(again)}
+    else{say(again);armRefresh()}
   }
   const wake=()=>{if(document.visibilityState==="visible")sync()};
   addEventListener("focus",wake);addEventListener("online",wake);document.addEventListener("visibilitychange",wake);setInterval(wake,30000);

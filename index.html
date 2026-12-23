@@ -2,7 +2,7 @@
 <html lang="en" data-theme="pear"><head><meta charset="utf-8">
 <script>
 /* Your public Google Client ID (no secret needed). */
-window.RG_CONFIG={clientId:"136043531202-sf0v8nrr9ffkodvqmb2pjeoffi6ubb5j.apps.googleusercontent.com",tmdbKey:""/* optional: paste a TMDB API key for better film and series search */};
+window.RG_CONFIG={clientId:"136043531202-sf0v8nrr9ffkodvqmb2pjeoffi6ubb5j.apps.googleusercontent.com",apiKey:""/* Google API key: needed for Friends */,tmdbKey:""/* optional: paste a TMDB API key for better film and series search */};
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -193,6 +193,17 @@ input.sl2::-webkit-slider-runnable-track{background:var(--card2)}#shimg img{-web
 
 #bcat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px 0 14px}#bcat button{flex:0 0 auto}#bres .tl .mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
 
+/* 1.2.2 */
+.pz.sq{aspect-ratio:1/1!important;height:auto!important}
+#bcat,#flt{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scroll-padding:16px}
+@media(min-width:760px){#bcat,#flt{margin-left:-28px;margin-right:-28px;padding-left:28px;padding-right:28px}.nb:not(.gh){background:var(--bg)!important;box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}}
+/* menus stay readable even where glass blur fails */
+html[data-theme=pear] .sh,html[data-theme=pear] .dr>div{background-color:rgba(244,244,248,.96)!important}
+@media(prefers-color-scheme:dark){html[data-theme=pear] .sh,html[data-theme=pear] .dr>div{background-color:rgba(30,30,33,.96)!important}}
+html[data-theme=pear].lite .sh,html[data-theme=pear].lite .dr>div{background-color:#f2f2f7!important}
+@media(prefers-color-scheme:dark){html[data-theme=pear].lite .sh,html[data-theme=pear].lite .dr>div{background-color:#1c1c1e!important}}
+#rgb{display:flex;gap:2px;align-items:center;white-space:nowrap;padding:2px 4px}#rgb button{background:none;color:inherit;font:inherit;padding:7px 10px}
+
 </style></head><body>
 <main></main>
 <div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
@@ -206,14 +217,14 @@ input.sl2::-webkit-slider-runnable-track{background:var(--card2)}#shimg img{-web
    SAVING: everything autosaves on the device (IndexedDB, schema-versioned). Settings > Data & storage has Data backup (small JSON of all graphs + account for cross-device) and full backup.
    ONLINE (optional): sign-in, the Community page and shared pictures use the claude.ai runtime (window.claude). On your own host that object does not exist, so the app runs fully local.
    To connect your own server, replace the functions in the ONLINE ADAPTER section near the end: boot, sync, loadCom, register, upl, saveBlob. */
-const APP={name:"RateGraph",version:"1.2.1",build:"2026.12.25"};
+const APP={name:"RateGraph",version:"1.2.2",build:"2026.12.26"};
 const SEEN_KEY="rg.seenVer";
 /* RELEASING: change APP.version + APP.build below and rewrite this list. The popup shows once per version. */
 const WHATSNEW=[
-  "Browse is new: search films, series, anime, manga, books, artists, albums and songs.",
-  "Add a result and get a ready-made chart with its picture, description and episodes.",
-  "New chart types: Anime and Manga.",
-  "Fixed looks bugs and script bugs."
+  "Friends: share your friend link, add friends and see what they rated.",
+  "Search finds things from fewer letters, artists have pictures and covers are sharper.",
+  "Fewer Google reconnect prompts.",
+  "Fixed looks bugs on phones and script bugs."
 ];
 
 
@@ -221,7 +232,7 @@ const WHATSNEW=[
 
 
 /* Contact details shown in the Terms of Service and Privacy Policy. Edit here if they change. */
-const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 25, 2026",v:"2026-12-25"};
+const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 26, 2026",v:"2026-12-26"};
 
 
 
@@ -339,7 +350,9 @@ const heat=c=>`<div class="heat">${c.seasons.map(s=>`<div>${s.eps.map(e=>`<i sty
 
 
 
-const cover=c=>{if(c.poster)return `background-image:url(${c.poster})`;const h=[...c.name].reduce((a,x)=>a+x.charCodeAt(0),0)*7%360;return `background:linear-gradient(150deg,hsl(${h} 55% 38%),hsl(${(h+60)%360} 60% 16%))`};
+const hiRes=u=>String(u||"").replace(/\/600x600(bb)?/,"/1200x1200bb").replace("medium_portrait","original_untouched");
+const sqK=k=>k==="album"||k==="song"||k==="artist";
+const cover=c=>{if(c.poster)return `background-image:url(${hiRes(c.poster)})`;const h=[...c.name].reduce((a,x)=>a+x.charCodeAt(0),0)*7%360;return `background:linear-gradient(150deg,hsl(${h} 55% 38%),hsl(${(h+60)%360} 60% 16%))`};
 
 
 
@@ -786,7 +799,7 @@ const ibt=(a,i)=>`<button class="tb" data-a="${a}">${ic(i)}</button>`;
 
 
 
-const tl=(c,o,i)=>`<div class="tl" data-a="${o?"oc":"open"}" data-id="${c.id}"${o?` data-i="${i}"`:""}><div class="pz" style="${cover(c)}">${c.poster?"":esc(c.name.slice(0,2).toUpperCase())}<i class="bd">★ ${bdg(c)}</i></div><b>${esc(c.name)}</b><span class="mut">${o?esc(o.nick||"Member"):eps(c).length+" "+esc((c.el||"").toLowerCase())+(eps(c).length===1?"":"s")}</span></div>`;
+const tl=(c,o,i)=>`<div class="tl" data-a="${o?"oc":"open"}" data-id="${c.id}"${o?` data-i="${i}"`:""}><div class="pz${sqK(c.kind)?" sq":""}" style="${cover(c)}">${c.poster?"":esc(c.name.slice(0,2).toUpperCase())}<i class="bd">★ ${bdg(c)}</i></div><b>${esc(c.name)}</b><span class="mut">${o?esc(o.nick||"Member"):eps(c).length+" "+esc((c.el||"").toLowerCase())+(eps(c).length===1?"":"s")}</span></div>`;
 
 
 
@@ -913,35 +926,8 @@ addEventListener("pagehide",flush);
 
 
 /* ===== LEGAL ===== */
-const TERMS=()=>[["1. Agreement",`By creating a profile or using ${APP.name} (the “App”) you agree to these Terms of Service. If you do not agree, do not use the App. The App is operated by ${LEGAL.operator}, an individual developer and not a company (“we”, “us”).`],
-["2. About the App",`${APP.name} is a free, independent project inspired by Series Graph. It is not affiliated with, endorsed by, sponsored by or connected to Series Graph or its owners. Series Graph and all other names, titles, posters, images, logos and trademarks mentioned in or uploaded to the App belong to their respective owners and are used for identification only.`],
-["3. Eligibility",`You must be at least 13 years old and old enough under the laws of your country to agree to these terms. If you are under 18, you confirm that a parent or guardian allows you to use the App.`],
-["4. Your profile",`You sign in with your Google account and choose a nickname and a username. Your username is permanent. Give accurate information, do not impersonate anyone and keep your Google account and device secure. You are responsible for what happens under your account.`],
-["5. Your content",`You keep ownership of the ratings, notes, charts, descriptions, tags, names and pictures you add (“Your Content”) and you are responsible for it. You promise that you have the right to add it and that it does not break any law or anyone’s rights, including copyright, trademark and privacy rights. Do not upload posters, stills or other images unless you have the right to use them. When you choose to share a chart or make your profile visible, you give us a worldwide, non-exclusive, royalty-free licence to store, display and make that content available to other users of the App for as long as it is shared. You can stop sharing or delete it at any time.`],
-["6. Acceptable use",`Do not use the App to post unlawful, hateful, harassing, threatening, sexually explicit or violent content; share anyone’s private information; impersonate others; send spam; infringe intellectual property; upload malware; scrape, overload or interfere with the App; or try to access data that is not yours.`],
-["7. Sharing and visibility",`Your charts are private: they are stored on your device and in your own Google Drive, and the App does not publish them. If you share a screenshot or exported image of a chart, anyone who receives it may copy it.`],
-["8. Moderation and reporting",`We may remove content or suspend access at any time, with or without notice, if we think these terms are broken or to protect people or the App. To report a problem or content, email ${LEGAL.email}.`],
-["9. Copyright complaints",`If you believe content in the App infringes your copyright, email ${LEGAL.email} with: the work you say is infringed; where the content appears in the App; your name and contact details; a statement that you believe in good faith that the use is not authorised; and a statement, under penalty of perjury, that your notice is accurate and that you own or may act for the owner. We may remove the content and end the access of repeat infringers.`],
-["10. Third-party services",`The App may run on or use third-party platforms, namely Google (sign-in and Google Drive), GitHub Pages (hosting) and the Browse search sources (TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList). Titles, descriptions and pictures found in Browse belong to their owners. Their terms and privacy practices apply to their services, and we are not responsible for them.`],
-["11. No warranty",`The App is free and is provided “as is” and “as available”, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy, availability and non-infringement. Features may change or stop at any time. Data can be lost, so export a backup regularly (Settings, Backup & sync). Ratings and charts are personal opinions and are not professional advice.`],
-["12. Limitation of liability",`To the fullest extent permitted by law, we are not liable for any indirect, incidental, special, consequential or punitive damages, or for loss of data, profits, goodwill or use, arising from your use of the App. Our total liability for any claim is limited to the greater of the amount you paid us (zero) and USD 100. Nothing in these terms excludes liability that cannot be excluded by law, and some places do not allow certain limits, so parts of this section may not apply to you.`],
-["13. Indemnity",`To the extent permitted by law, you agree to defend and hold us harmless from claims, losses and costs (including reasonable legal fees) arising from Your Content or your breach of these terms.`],
-["14. Ending use",`You can stop using the App at any time and delete your account in Account settings, which deletes your RateGraph file in your Google Drive, or erase the data on this device in Settings, Backup & sync. We may suspend or end access at any time.`],
-["15. Changes",`We may update these terms. When we make a material change you will be asked to agree again. Continued use after a change means you accept it.`],
-["16. Governing law",`These terms are governed by the laws of the country where the operator lives, without regard to conflict-of-law rules. Nothing in these terms removes the rights you have under the mandatory consumer laws of your own country.`],
-["17. General",`If a part of these terms cannot be enforced, the rest stays in effect. Not enforcing a term is not a waiver. These terms and the Privacy Policy are the whole agreement between you and us about the App.`],
-["18. Contact",`${LEGAL.operator} (individual developer), ${LEGAL.email}.`]];
-
-
-
-
-
-const PRIV=()=>[["1. Summary", "RateGraph keeps your charts on your device and, if you sign in with Google, in a hidden app-data folder of your own Google Drive so they follow you between devices. RateGraph has no server or database of its own. We do not sell your data, show ads or use tracking."], ["2. Google sign-in and Drive", "When you sign in, the App asks Google for your name and email address and for one Google Drive permission (drive.appdata) that lets the App read and write only its own hidden app-data folder. It cannot see any other file in your Drive. The App uses your name and email to show who is signed in, and saves one file in that folder containing your charts, ratings, notes, pictures, characters, franchises, nickname, username, profile photo and settings. This happens in your browser; the developer does not receive a copy. RateGraph’s use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."], ["3. Stored on your device", "A copy of the same data is kept in your browser’s storage on your device, together with a temporary Google access token that expires after about an hour. Your Google password is never seen or stored by the App."], ["4. Who can see it", "Only you. Other users and the developer cannot see your charts or profile. Google stores the Drive file under its own terms and privacy policy. The site is hosted on GitHub Pages, which may log that the page was opened."], ["5. How we use it", "Only to run the App: sign you in, save your data and keep it in sync across your devices."], ["6. Sharing with others", "When you use Browse, your browser sends your search words directly to the search sources (TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList) and loads pictures from them, so they can see your IP address. Your account and ratings are not sent to them. We do not sell or rent personal data and we do not send it to anyone. Your data is processed by Google (sign-in and Drive) and by the hosting provider of the page. We may disclose information if the law requires it."], ["7. Retention and deletion", "Data on your device stays until you erase it. In the App’s Account settings you can delete your account, which deletes the RateGraph file in your Google Drive and your data on that device. You can also revoke RateGraph’s access and delete its app data at myaccount.google.com/permissions. Backup files you export are yours to keep or delete."], ["8. Your rights", "Depending on where you live (for example under the GDPR or the CCPA), you may have the right to access, correct, delete, export or object to the use of your data. You can edit your profile and export a backup in the App, or contact lukavelic2303@gmail.com."], ["9. Children", "The App is not for children under 13 and we do not knowingly collect their data."], ["10. Security", "We rely on the safeguards of your device, Google and the hosting provider. No system is completely secure, so keep your own backups."], ["11. Changes", "We may update this policy and will ask you to review it when changes are material."], ["12. Contact", "Luka Velic (individual developer), lukavelic2303@gmail.com."]];
-
-
-
-
-
+const TERMS=()=>[["1. Agreement", "By creating a profile or using RateGraph (the App) you agree to these Terms and to the Privacy Policy. If you do not agree, do not use the App."], ["2. What the App does", "RateGraph lets you rate series, anime, films, games, books, manga, albums, songs and artists, organise them into charts, make characters and franchises, search public sources for titles, and, if you choose, share your charts with friends. Nothing is streamed or sold."], ["3. Age", "You must be at least 13 years old."], ["4. Account", "You sign in with your Google account and choose a nickname and a permanent username. Give accurate information, do not impersonate anyone and keep your Google account and devices secure."], ["5. Your content", "What you add stays yours. You are responsible for it, including pictures you upload, and you must have the right to use it. Do not add content that is illegal, hateful, sexually exploitative, harassing or that infringes someone’s rights."], ["6. Storage and sync", "Your data is kept on your device and in your own Google Drive. Google access lasts about an hour, so you may be asked to reconnect before changes sync. Keep your own backups (Settings, Backup & sync)."], ["7. Friends and sharing", "Sharing is off until you turn on your friend link. While it is on, anyone who has the link can see your nickname, username, photo and charts, including ratings, but not your private entry notes or watch dates. You choose whether friends may copy your charts. You can stop sharing at any time; copies or screenshots others already made cannot be taken back."], ["8. Search results and other sources", "Browse shows information and pictures from TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList, and sign-in and storage use Google. They have their own terms. Titles, descriptions and pictures belong to their owners and the App is not affiliated with or endorsed by them or by Series Graph."], ["9. Acceptable use", "Do not attack, overload, scrape or misuse the App or the services it uses."], ["10. Availability", "The App is free and provided as is, without warranties. Features may change or stop, and data could be lost. To the extent the law allows, the developer is not liable for indirect damages or lost data."], ["11. Ending", "You can stop using the App at any time and delete your account in Account settings, which deletes your RateGraph data in your Google Drive and on that device."], ["12. Changes", "These Terms may be updated. You will be asked to agree again when the changes matter."], ["13. Contact", "Luka Velic (individual developer), lukavelic2303@gmail.com."]];
+const PRIV=()=>[["1. Summary", "RateGraph has no server or database of its own. Your data stays on your device and in your own Google Drive. No ads, no tracking, and we do not sell data."], ["2. Google sign-in and Drive", "When you sign in, the App asks Google for your name, email address and permission to use a hidden app-data folder in your Drive (drive.appdata). It saves your charts, ratings, notes, dates, pictures, characters, franchises, friends list, nickname, username, photo and settings there. It cannot see your other Drive files. This happens in your browser; the developer receives no copy. Use of information from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements."], ["3. Friend link (optional)", "If you turn on your friend link, the App also asks for permission to manage the files it creates (drive.file) and creates one file in your Drive that anyone with the link can read. It holds your nickname, username, photo and charts with ratings and descriptions. It does not hold your email, private entry notes or watch dates. Turning sharing off deletes that file. Friends’ shared charts you view are saved on your device."], ["4. Browse search", "Your search words go straight from your browser to TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList, and pictures load from their servers, so they can see your IP address. Your account and ratings are not sent to them."], ["5. On your device", "Your data, friends’ shared charts and a temporary Google access token (about one hour) are kept in your browser’s storage. The App never sees your Google password."], ["6. Who else is involved", "Google (sign-in and storage) and GitHub Pages (hosting, which may log visits) process data under their own policies. We may disclose information if the law requires it."], ["7. Deleting your data", "Delete your account in Account settings to remove your RateGraph data from your Drive and that device, and turn off your friend link first. You can also revoke access and delete app data at myaccount.google.com/permissions."], ["8. Your rights", "Depending on where you live (for example under the GDPR or CCPA) you may access, correct, delete, export or object to the use of your data: use the App’s edit and backup tools or contact us."], ["9. Children", "The App is not for children under 13."], ["10. Changes and contact", "We may update this policy and will ask you to review it when changes matter. Luka Velic, lukavelic2303@gmail.com."]];
 const legalSheet=w=>mh(w==="t"?"Terms of Service":"Privacy Policy","",tb("xr","Done","b"))+`<div class="legal"><p class="mut">Last updated ${LEGAL.updated}</p>${(w==="t"?TERMS():PRIV()).map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join("")}</div>`;
 
 
@@ -999,7 +985,7 @@ function sync(){if(!DBH||!UID||!ME||!ME.terms)return;clearTimeout(ST);ST=setTime
 
 
 const whatsNewSheet=()=>mh("What’s new","",tb("wnx","Got it","b"))+`<div class="wel"><h1 style="margin:0 0 4px">RateGraph ${APP.version}</h1><p class="mut" style="margin:0 0 14px">Here’s what changed in this update.</p></div><div class="grp">${WHATSNEW.map(t=>`<div class="lr"><span class="sp">${esc(t)}</span></div>`).join("")}</div><div class="ft">Thanks for using RateGraph.</div>`;
-function maybeWhatsNew(){try{if(AUTH||NEED)return;if(localStorage.getItem(SEEN_KEY)===APP.version)return;openSheet("wn",whatsNewSheet())}catch(e){}}
+function maybeWhatsNew(){try{if(AUTH||NEED)return;if(localStorage.getItem(SEEN_KEY)===APP.version)return;localStorage.setItem(SEEN_KEY,APP.version);openSheet("wn",whatsNewSheet())}catch(e){}}
 function dismissWhatsNew(){try{localStorage.setItem(SEEN_KEY,APP.version)}catch(e){}closeSheet()}
 
 const aboutSheet=()=>mh("About","",tb("xr","Done","b"))+`<div class="wel">${LOGO()}<h1>${APP.name}</h1><p class="mut">Version ${APP.version} (${APP.build})</p></div><div class="grp"><div class="lr"><span class="sp">Inspired by</span><span class="mut">Series Graph</span></div><div class="lr"><span class="sp">Your data</span><span class="mut">${window.RGC&&RGC.isG()?"Saved in your Google Drive":"Stored on this device"}</span></div></div><div class="grp"><button class="lr" data-a="hst"><span class="sp">History</span><span class="mut">What each update brought</span>${ic("chev")}</button></div><div class="grp"><button class="lr" data-a="tos"><span class="sp">Terms of Service</span>${ic("chev")}</button><button class="lr" data-a="prv"><span class="sp">Privacy Policy</span>${ic("chev")}</button></div><div class="ft">${APP.name} is an independent project inspired by Series Graph. It is not affiliated with, endorsed by or connected to Series Graph or its owners.</div>`;
@@ -1008,7 +994,7 @@ const aboutSheet=()=>mh("About","",tb("xr","Done","b"))+`<div class="wel">${LOGO
 
 
 
-const drawer3=()=>`<div class="grp"><button class="lr" data-a="ma"><span class="av">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Guest")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"View profile"}</span></span>${ic("chev")}</button></div><div class="sec">Yours</div><div class="grp">${ar("mh","home","My charts","","#ff8c20")}${ar("mb","bar","Rating buckets","","#0a84ff")}${ar("mchars","people","Characters","","#ff375f")}${ar("mi","dl","Import","","#5e5ce6")}</div><div class="sec">Discover</div><div class="grp">${ar("mc","cmp","Browse","","#34c759")}${ar("mp","people","People","","#30b0c7")}</div><div class="sec">Account</div><div class="grp">${ar("ms","gear","Settings","","#8e8e93")}${ar("dt","cloud","Backup & sync","","#8e8e93")}</div>`;
+const drawer3=()=>`<div class="grp"><button class="lr" data-a="ma"><span class="av">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Guest")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"View profile"}</span></span>${ic("chev")}</button></div><div class="sec">Yours</div><div class="grp">${ar("mh","home","My charts","","#ff8c20")}${ar("mb","bar","Rating buckets","","#0a84ff")}${ar("mchars","people","Characters","","#ff375f")}${ar("mfr","people","Friends","","#30b0c7")}${ar("mi","dl","Import","","#5e5ce6")}</div><div class="sec">Discover</div><div class="grp">${ar("mc","cmp","Browse","","#34c759")}${ar("mp","people","People","","#30b0c7")}</div><div class="sec">Account</div><div class="grp">${ar("ms","gear","Settings","","#8e8e93")}${ar("dt","cloud","Backup & sync","","#8e8e93")}</div>`;
 
 
 
@@ -1468,11 +1454,11 @@ const apple=async u=>{try{return await getJ(u)}catch(e){return jsonp(u)}};
 const itunes=(q,entity,n)=>apple(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=${entity}&limit=${n}`).then(d=>d.results||[]);
 const art=u=>safeImg(String(u||"").replace("100x100","600x600"));
 const tmdb=(path,q)=>getJ(`https://api.themoviedb.org/3/${path}?api_key=${encodeURIComponent(tmdbKey())}${q?"&query="+encodeURIComponent(q):""}`);
-const tmImg=p=>p?safeImg("https://image.tmdb.org/t/p/w342"+p):"";
+const tmImg=p=>p?safeImg("https://image.tmdb.org/t/p/w780"+p):"";
 const jikan=(type,q,n)=>getJ(`https://api.jikan.moe/v4/${type}?q=${encodeURIComponent(q)}&limit=${n}&sfw=true`).then(d=>d.data||[]);
 const PROV={
  films:async(q,n)=>tmdbKey()?(await tmdb("search/movie",q)).results.slice(0,n).map(m=>({kind:"film",src:"tmdbm:"+m.id,t:m.title,s:yr(m.release_date),img:tmImg(m.poster_path),d:m.overview,tags:[]})):(await itunes(q,"movie",n)).map(m=>({kind:"film",src:"itm:"+m.trackId,t:m.trackName,s:join(yr(m.releaseDate),m.artistName),img:art(m.artworkUrl100),d:m.longDescription||m.shortDescription,tags:[m.primaryGenreName]})),
- series:async(q,n)=>tmdbKey()?(await tmdb("search/tv",q)).results.slice(0,n).map(m=>({kind:"series",src:"tmdbt:"+m.id,t:m.name,s:yr(m.first_air_date),img:tmImg(m.poster_path),d:m.overview,tags:[]})):(await getJ("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q))).slice(0,n).map(x=>x.show).map(m=>({kind:"series",src:"tvm:"+m.id,t:m.name,s:join(yr(m.premiered),m.status),img:safeImg(m.image&&(m.image.medium||"").replace(/^http:/,"https:")),d:plain(m.summary),tags:m.genres||[]})),
+ series:async(q,n)=>tmdbKey()?(await tmdb("search/tv",q)).results.slice(0,n).map(m=>({kind:"series",src:"tmdbt:"+m.id,t:m.name,s:yr(m.first_air_date),img:tmImg(m.poster_path),d:m.overview,tags:[]})):(await getJ("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q))).slice(0,n).map(x=>x.show).map(m=>({kind:"series",src:"tvm:"+m.id,t:m.name,s:join(yr(m.premiered),m.status),img:safeImg(m.image&&(m.image.original||m.image.medium||"").replace(/^http:/,"https:")),d:plain(m.summary),tags:m.genres||[]})),
  anime:async(q,n)=>(await jikan("anime",q,n)).map(m=>({kind:"anime",src:"mala:"+m.mal_id,t:m.title_english||m.title,s:join(m.year,m.type,m.episodes?m.episodes+" episodes":""),img:safeImg(m.images&&m.images.jpg&&(m.images.jpg.large_image_url||m.images.jpg.image_url)),d:m.synopsis,tags:(m.genres||[]).map(g=>g.name),eps:m.episodes})),
  manga:async(q,n)=>(await jikan("manga",q,n)).map(m=>({kind:"manga",src:"malm:"+m.mal_id,t:m.title_english||m.title,s:join((m.authors||[]).map(a=>a.name).join(", "),m.volumes?m.volumes+" volumes":"",m.chapters?m.chapters+" chapters":""),img:safeImg(m.images&&m.images.jpg&&(m.images.jpg.large_image_url||m.images.jpg.image_url)),d:m.synopsis,tags:(m.genres||[]).map(g=>g.name)})),
  books:async(q,n)=>((await getJ(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${n}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median`)).docs||[]).map(m=>({kind:"book",src:"ol:"+m.key,t:m.title,s:join((m.author_name||[]).slice(0,2).join(", "),m.first_publish_year),img:m.cover_i?safeImg(`https://covers.openlibrary.org/b/id/${m.cover_i}-L.jpg`):"",d:m.number_of_pages_median?m.number_of_pages_median+" pages":"",tags:[]})),
@@ -1481,15 +1467,28 @@ const PROV={
  songs:async(q,n)=>(await itunes(q,"song",n)).map(m=>({kind:"song",src:"its:"+m.trackId,t:m.trackName,s:join(m.artistName,m.collectionName),img:art(m.artworkUrl100),d:"",tags:[m.primaryGenreName],by:m.artistName}))};
 function bresH(){if(!BRES)return`<div class="empty">${ic("search")}<b>Find something to rate</b><span>Search films, series, anime, manga, books, artists, albums and songs.</span></div>`;
  if(!BRES.length)return`<div class="empty"><span>Searching…</span></div>`;
- return BRES.map((g,gi)=>`${BCAT==="all"?`<div class="sec">${g.label}</div>`:""}${g.items==null?`<div class="lr dash">Searching…</div>`:g.err?`<div class="lr dash">${g.label} search isn’t available right now. Try again in a minute.</div>`:!g.items.length?`<div class="lr dash">Nothing found</div>`:`<div class="pg">${g.items.map((x,i)=>`<div class="tl" data-a="bo" data-g="${gi}" data-i="${i}"><div class="pz" style="${x.img?`background-image:url('${x.img}');background-size:cover;background-position:center`:"background:linear-gradient(160deg,#5b3fa0,#2b1b4f)"}">${x.img?"":esc(String(x.t||"?").slice(0,2).toUpperCase())}</div><b>${esc(x.t)}</b><span class="mut">${esc(x.s||"")}</span></div>`).join("")}</div>`}`).join("")}
+ return BRES.map((g,gi)=>`${BCAT==="all"?`<div class="sec">${g.label}</div>`:""}${g.items==null?`<div class="lr dash">Searching…</div>`:g.err?`<div class="lr dash">${g.label} search isn’t available right now. Try again in a minute.</div>`:!g.items.length?`<div class="lr dash">Nothing found</div>`:`<div class="pg">${g.items.map((x,i)=>`<div class="tl" data-a="bo" data-g="${gi}" data-i="${i}"><div class="pz${sqK(x.kind)?" sq":""}" style="${x.img?`background-image:url('${x.img}');background-size:cover;background-position:center`:"background:linear-gradient(160deg,#5b3fa0,#2b1b4f)"}">${x.img?"":esc(String(x.t||"?").slice(0,2).toUpperCase())}</div><b>${esc(x.t)}</b><span class="mut">${esc(x.s||"")}</span></div>`).join("")}</div>`}`).join("")}
 const bpaint=()=>{const e=$("#bres");if(e)e.innerHTML=bresH()};
+/* rank results so a few typed words are enough */
+const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\u00c0-\uffff]+/g," ").trim();
+function score(q,x){const n=norm(q),t=norm(x.t),all=(t+" "+norm(x.s)+" "+norm(x.by)).split(" "),w=n.split(" ");let v=w.reduce((a,k)=>a+(all.some(h=>h.startsWith(k))?1:all.some(h=>h.includes(k))?.5:0),0)/w.length;
+ if(t===n)v+=2;else if(t.startsWith(n))v+=1;else if(t.includes(n))v+=.5;if(n.length>2&&t.split(" ").map(k=>k[0]).join("")===n.replace(/ /g,""))v+=2;return v}
+async function find(key,q,n){const big=["albums","songs","artists","films"].includes(key)?40:Math.max(n,15);let L=await PROV[key](q,big);const w=q.split(/\s+/);
+ /* a half-typed last word can hide the match: also try without it */
+ if(w.length>1&&!L.some(x=>score(q,x)>=1.5)){try{const M=await PROV[key](w.slice(0,-1).join(" "),big),have=new Set(L.map(x=>x.src));L=L.concat(M.filter(x=>!have.has(x.src)))}catch(e){}}
+ L=L.filter(x=>x.t).map(x=>[score(q,x),x]).sort((a,b)=>b[0]-a[0]);if(L.some(p=>p[0]>=.5))L=L.filter(p=>p[0]>=.34);
+ const out=L.slice(0,n).map(p=>p[1]);
+ if(key==="artists"&&out.length){try{const d=await apple("https://itunes.apple.com/lookup?id="+out.map(x=>x.src.split(":")[1]).join(",")+"&entity=album&limit=1");(d.results||[]).forEach(r=>{if(r.wrapperType==="collection"){const o=out.find(x=>x.src==="ita:"+r.artistId);if(o&&!o.img)o.img=art(r.artworkUrl100)}})}catch(e){}}
+ out.best=L.length?L[0][0]:0;return out}
 function bsearch(){clearTimeout(BTM);const q=BQ.trim(),seq=++BSEQ;if(q.length<2){BRES=null;bpaint();return}
- const cats=BCAT==="all"?BCATS.slice(1):BCATS.filter(c=>c[0]===BCAT);BRES=cats.map(c=>({key:c[0],label:c[1],items:null}));bpaint();
- BRES.forEach(g=>PROV[g.key](q,BCAT==="all"?6:20).then(L=>{if(seq!==BSEQ)return;g.items=L.filter(x=>x.t);bpaint()}).catch(e=>{if(seq!==BSEQ)return;console.warn("browse",g.key,e);g.items=[];g.err=true;bpaint()}))}
+ const cats=BCAT==="all"?BCATS.slice(1):BCATS.filter(c=>c[0]===BCAT);BRES=cats.map(c=>({key:c[0],label:c[1],items:null}));bpaint();let left=BRES.length;
+ /* in All, put the best matching group first once everything is in */
+ const done=()=>{if(--left===0)BRES.sort((a,b)=>(b.best||0)-(a.best||0));bpaint()};
+ BRES.forEach(g=>find(g.key,q,BCAT==="all"?6:20).then(L=>{if(seq!==BSEQ)return;g.items=L;g.best=L.best;done()}).catch(e=>{if(seq!==BSEQ)return;console.warn("browse",g.key,e);g.items=[];g.err=true;done()}))}
 const browseView=()=>bigNb("Browse",avBtn())+`<label class="srch">${ic("search")}<input id="bq" placeholder="Search anything to rate" value="${esc(BQ)}" autocomplete="off" enterkeyhint="search" maxlength="80"></label><div class="pills" id="bcat">${BCATS.map(c=>`<button data-a="bcat" data-k="${c[0]}" class="${BCAT===c[0]?"on":""}">${c[1]}</button>`).join("")}</div><div id="bres">${bresH()}</div><p class="mut" style="font-size:11px;text-align:center;margin:26px 8px 0">Search data: ${tmdbKey()?"TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB)":"TVmaze (CC BY-SA)"}, MyAnimeList via Jikan, Open Library and Apple. Nothing is streamed; you only rate.</p>`;
 const mine_=src=>S.charts.find(c=>c.src===src);
 const bSheet=x=>{const have=mine_(x.src);return mh(kindL(x.kind),tb("xs","Close"),"")+`<div style="text-align:center">${x.img?`<img src="${x.img}" alt="" style="max-width:180px;max-height:250px;border-radius:14px">`:""}<h2 style="margin:12px 0 2px">${esc(x.t)}</h2><div class="mut">${esc(x.s||"")}</div></div>${x.d?`<p class="mut" style="font-size:14px;line-height:1.45;max-height:180px;overflow:auto">${esc(plain(x.d).slice(0,900))}</p>`:""}<button class="btn" data-a="${have?"bopen":"badd"}">${have?"Open my chart":"Add to my charts"}</button>`};
-async function bAdd(x){const o=mkChartObj(x.kind,String(x.t).slice(0,120),{desc:plain(x.d).slice(0,900),tags:(x.tags||[]).filter(Boolean).slice(0,6).map(t=>String(t).toLowerCase().slice(0,24)),poster:x.img||null,src:x.src});
+async function bAdd(x){const o=mkChartObj(x.kind,String(x.t).slice(0,120),{desc:plain(x.d).slice(0,900),tags:(x.tags||[]).filter(Boolean).slice(0,6).map(t=>String(t).toLowerCase().slice(0,24)),poster:x.img?hiRes(x.img):null,src:x.src});
  const blank=n=>Array.from({length:Math.max(1,Math.min(500,n))},()=>({t:"",r:null,n:"",img:null}));
  try{const id=x.src.split(":")[1];
   if(x.src.startsWith("tvm:")){const L=await getJ(`https://api.tvmaze.com/shows/${encodeURIComponent(id)}/episodes`),m=new Map();L.forEach(e=>{if(!m.has(e.season))m.set(e.season,[]);if(m.get(e.season).length<500)m.get(e.season).push({t:String(e.name||"").slice(0,120),r:null,n:"",img:null})});if(m.size)o.seasons=[...m.values()].map(eps=>({name:"",eps}))}
@@ -1504,7 +1503,7 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.targe
  if(a==="bo"){const g=BRES&&BRES[+b.dataset.g];BSEL=g&&g.items[+b.dataset.i];if(BSEL)openSheet("bo",bSheet(BSEL));return}
  if((a==="badd"||a==="bopen")&&BSEL){let c=mine_(BSEL.src);if(!c){if(b.disabled)return;b.disabled=true;b.textContent="Adding…";c=await bAdd(BSEL);toast("Added to My charts")}closeRaw();V={p:"chart",id:c.id,t:"eps",s:0};render()}
 });
-document.addEventListener("input",ev=>{if(ev.target&&ev.target.id==="bq"){BQ=ev.target.value;clearTimeout(BTM);BTM=setTimeout(bsearch,800)}});
+document.addEventListener("input",ev=>{if(ev.target&&ev.target.id==="bq"){BQ=ev.target.value;clearTimeout(BTM);BTM=setTimeout(bsearch,550)}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target&&ev.target.id==="bq"){BQ=ev.target.value;bsearch();ev.target.blur()}});
 
 /* ===== v1.1.2: mouse wheel, hold +/-, direct input ===== */
@@ -1528,6 +1527,7 @@ function parseRate(x){x=String(x).trim().replace(",",".");if(!x)return null;if(x
 /* ===== v1.1.2: bucket presets + history ===== */
 const bpkSheet=c=>mh("Rating buckets","",tb("xs","Done","b"))+`<p class="mut" style="margin:0 4px 8px">Choose the buckets this chart uses. Your default comes from Settings, Rating buckets.</p><div class="grp"><button class="lr" data-a="bpick" data-i="-1"><span class="sp"><b>Default (your buckets)</b><span style="display:flex;gap:3px;margin-top:5px">${(S.bk||DB).map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${c.bks?"":ic("ok")}</button>${(S.bps||[]).map((p,i)=>`<button class="lr" data-a="bpick" data-i="${i}"><span class="sp"><b>${esc(p.name)}</b><span style="display:flex;gap:3px;margin-top:5px">${p.bk.map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${JSON.stringify(p.bk)===JSON.stringify(c.bks)?ic("ok"):""}</button>`).join("")}</div>`;
 const HISTORY=[
+ ["1.2.2","Friends: share a friend link, add friends and see their charts.","Better Browse search, artist pictures and sharper covers.","Fixes: popup repeating, see-through menus on some phones, fewer Google reconnect prompts.","Updated Terms and Privacy Policy."],
  ["1.2.1","Browse: search films, series, anime, manga, books, artists, albums and songs, and add them as ready-made charts.","New chart types: Anime and Manga."],
  ["1.2.0","Albums, Songs and Artists: rate each with its own set of features.","Link songs to albums and albums to artists. Artists get a discography chart.","Every feature now explains what it means.","A radar graph shows the shape of your ratings on films, games, books and music.","Music filter on Home."],
  ["1.1.5","The More button on the new chart screen now opens up to show Books and Games.","Fixed the selected Series button label being invisible in light mode."],
@@ -1559,7 +1559,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.clos
 document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="ew")saveEp()});
 function pubView(c){const o=V.ro,pv=!!o.preview,n=eps(c).length,sr=serial(c.kind),gr=V.t==="grid",fx=sr?"":radarCard(c)+featH(c),tags=(c.tags||[]).map(t=>`<span class="chp">${esc(t)}</span>`).join(""),long=(c.desc||"").length>200;
  return`<div class="nb gh"><button class="gb" data-a="home" aria-label="Back">${ic("back")}</button><span class="tt"></span><span class="nbr" style="gap:8px">${pv?`<button class="gb" data-a="home" aria-label="Edit">${ic("edit")}</button>`:""}<button class="gb" data-a="shr" aria-label="Share">${ic("share")}</button></span></div>
-<div class="rh gh"><div class="rb" style="${cover(c)}"></div><div class="row rmain"><div class="pst big" style="${cover(c)}"></div><div class="sp"><div class="big2"><span class="or">★</span> ${bdg(c)}<small> (${rated(c).length} rated)</small></div><h2>${esc(c.name)}</h2><div class="mut">${sr?pl(c.seasons.length,c.sl)+" · ":""}${pl(n,c.el)}</div></div></div></div>`+(pv?`<div class="note">${ic("eye")}<span class="sp">This is how others see your chart.</span><button class="tb b" data-a="home">Done</button></div>`:"")+(tags?`<div class="chips">${tags}</div>`:"")+`<div class="row" style="margin:14px 0 4px"><span class="av sm">${avIn(o.icon,o.nick)}</span><b>${esc(o.nick||"Member")}</b></div>${fx?"":`<div class="row" style="margin:14px 0 6px"><select id="vw" class="psel" aria-label="View"><option value="grid"${gr?" selected":""}>Grid</option><option value="eps"${gr?"":" selected"}>${esc(c.el||"Episode")} list</option></select>${gr?`<button class="gb2" data-a="invt" aria-label="Swap rows and columns">${ic("swap")}</button>`:""}</div>`+(gr?gridTab(c):epsTab(c))}${fx}<div class="sec" style="margin:26px 0 8px">Rating key</div>${legendH()}`+(c.desc?`<div class="sec" style="margin:24px 0 8px">About</div><p class="desc${V.more?"":" cl"}">${esc(c.desc)}</p>${long?`<button class="lnk" data-a="more" style="padding:4px 0">${V.more?"Show less":"Show more"}</button>`:""}`:"")+linkH(c)+frH(c)+datesH(c)}
+<div class="rh gh"><div class="rb" style="${cover(c)}"></div><div class="row rmain"><div class="pst big" style="${cover(c)}"></div><div class="sp"><div class="big2"><span class="or">★</span> ${bdg(c)}<small> (${rated(c).length} rated)</small></div><h2>${esc(c.name)}</h2><div class="mut">${sr?pl(c.seasons.length,c.sl)+" · ":""}${pl(n,c.el)}</div></div></div></div>`+(pv?`<div class="note">${ic("eye")}<span class="sp">This is how others see your chart.</span><button class="tb b" data-a="home">Done</button></div>`:"")+(tags?`<div class="chips">${tags}</div>`:"")+`<div class="row" style="margin:14px 0 4px"><span class="av sm">${avIn(o.icon,o.nick)}</span><b>${esc(o.nick||"Member")}</b></div>${fx?"":`<div class="row" style="margin:14px 0 6px"><select id="vw" class="psel" aria-label="View"><option value="grid"${gr?" selected":""}>Grid</option><option value="eps"${gr?"":" selected"}>${esc(c.el||"Episode")} list</option></select>${gr?`<button class="gb2" data-a="invt" aria-label="Swap rows and columns">${ic("swap")}</button>`:""}</div>`+(gr?gridTab(c):epsTab(c))}${fx}<div class="sec" style="margin:26px 0 8px">Rating key</div>${legendH()}`+(c.desc?`<div class="sec" style="margin:24px 0 8px">About</div><p class="desc${V.more?"":" cl"}">${esc(c.desc)}</p>${long?`<button class="lnk" data-a="more" style="padding:4px 0">${V.more?"Show less":"Show more"}</button>`:""}`:"")+linkH(c)+frH(c)+datesH(c)+(window.RGF?RGF.copyH(c):"")}
 
 /* ===== v1.0 final: sharper posters, share editor, AI import guide ===== */
 let POSHQ=null,PST=0,PRAF=0,PBUSY=false,PAGAIN=false,PFAST=false;
@@ -1841,7 +1841,7 @@ async function sync(first){
       for(const x of f.slice(1))await api(API+"files/"+x.id,{method:"DELETE"});
       f=[done];last=str;
     }
-    seen=sig(f);say("Synced "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));return true;
+    seen=sig(f);jset("rgc.pending",0);jset("rgc.last",Date.now());if(window.RGF)setTimeout(RGF.publish,50);say("Synced "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));return true;
   }catch(e){dirty=true;console.warn("sync",e);say(e.message==="auth"?again:"Not synced yet, will retry");return false}
   finally{busy=false}
 }
@@ -1882,8 +1882,8 @@ function setup(){
     }});
 }
 /* Google access lasts about an hour. When it ends, a small banner offers a one-tap reconnect (no surprise pop-ups). */
-function bar(){let e=document.getElementById("rgb");const need=!!user&&mine()&&S.me&&S.me.claimed&&!AUTH&&!live();if(!need){if(e)e.remove();return}if(!e){e=document.createElement("button");e.id="rgb";e.dataset.a="gsi";e.textContent="Sync paused. Tap to reconnect";document.body.appendChild(e)}}
-function connect(){silent=false;setup();if(!tc)return toast("Google sign-in isn’t set up yet");tc.requestAccessToken({prompt:user?"":"select_account"})}
+function bar(){let e=document.getElementById("rgb");const last=jget("rgc.last")||0,need=!!user&&mine()&&S.me&&S.me.claimed&&!AUTH&&!live()&&Date.now()>(jget("rgc.snooze")||0)&&(!!jget("rgc.pending")||Date.now()-last>864e5);if(!need){if(e)e.remove();return}if(!e){e=document.createElement("div");e.id="rgb";e.innerHTML='<button data-a="gsi">Tap to sync your changes</button><button data-a="rgx" aria-label="Later">✕</button>';document.body.appendChild(e)}}
+function connect(){silent=false;setup();if(!tc)return toast("Google sign-in isn’t set up yet");tc.requestAccessToken(user?{prompt:"",hint:user.email}:{prompt:"select_account"})}
 const out=signOut;
 signOut=async function(){
   if(isG()){if(live()){await Promise.race([sync(true),new Promise(r=>setTimeout(r,6000))])}
@@ -1901,12 +1901,66 @@ authView=function(){
   return top("Welcome to RateGraph",window.google?"Sign in to rate and keep your charts on every device.":"Sign-in isn’t set up yet. Check your connection and reload.")
     +'<button class="btn" data-a="gsi">Continue with Google</button>'+links;
 };
-window.RGC={now:()=>{dirty=true;sync()},soon:()=>{dirty=true;if(mine())soon()},isG,
+
+/* ===== Friends: each person shares one file from their own Drive. No server. ===== */
+const APIKEY=((window.RG_CONFIG||{}).apiKey||"").trim(),FNAME="rategraph-friend.json";
+let pubBusy=false,pubLast="",FR=null;
+const link=()=>location.origin+location.pathname+"#friend="+S.me.shareId;
+const okId=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,120}$/.test(x);
+const txt=(x,n)=>String(x==null?"":x).slice(0,n),num=x=>typeof x==="number"&&x>=0&&x<=10?x:null;
+const KINDS=["series","anime","film","game","book","manga","album","song","artist"];
+/* a friend's file is untrusted: copy only known, checked fields */
+function safeChart(x){if(!x||!okId(x.id))return null;return{id:x.id,name:txt(x.name,120),kind:KINDS.includes(x.kind)?x.kind:"series",sl:txt(x.sl,30),el:txt(x.el,30),desc:txt(x.desc,1000),poster:okU(x.poster),hq:null,tags:(Array.isArray(x.tags)?x.tags:[]).slice(0,8).map(t=>txt(t,24)),cast:[],createdAt:+x.createdAt||0,updatedAt:+x.updatedAt||0,
+ seasons:(Array.isArray(x.seasons)?x.seasons:[]).slice(0,200).map(s=>({name:txt(s&&s.name,60),eps:(Array.isArray(s&&s.eps)?s.eps:[]).slice(0,500).map(e=>{const sc={};for(const k in (e&&e.sc)||{})if(/^[a-z]$/.test(k)&&num(e.sc[k])!=null)sc[k]=e.sc[k];return{t:txt(e&&e.t,120),r:num(e&&e.r),n:"",img:null,sc}})}))}}
+const shared=()=>({app:"RateGraph",type:"friend",nick:S.me.nick||"",username:S.me.username||"",icon:S.me.icon||null,copy:!!S.me.copyOk,charts:S.charts.map(x=>safeChart(stripNotes(x))).filter(Boolean)});
+const stripNotes=x=>({...x,seasons:x.seasons.map(s=>({name:s.name,eps:s.eps.map(e=>({t:e.t,r:e.r,sc:e.sc}))}))});
+async function upload(id,obj){const st=await api(UP+id+"?uploadType=resumable",{method:"PATCH",headers:{"Content-Type":"application/json; charset=UTF-8"},body:"{}"});await api(st.headers.get("Location"),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)})}
+async function publish(){if(pubBusy||!mine()||!live()||!S.me.shareId)return;pubBusy=true;try{const d=shared(),k=JSON.stringify(d);if(k!==pubLast){await upload(S.me.shareId,d);pubLast=k}}catch(e){console.warn("share",e)}finally{pubBusy=false}}
+function shareOn(){setup();if(!window.google||!CID)return toast("Google sign-in isn’t set up yet");
+ google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE+" https://www.googleapis.com/auth/drive.file",error_callback:()=>toast("Google window was closed or blocked"),callback:async r=>{
+  if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/drive.file"))return toast("Tick the box so your friend link can be made");
+  tok={t:r.access_token,exp:Date.now()+(r.expires_in-60)*1000};jset("rgc.tok",tok);
+  try{const id=(await(await api(API+"files",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:FNAME,mimeType:"application/json"})})).json()).id;
+   await upload(id,shared());await api(API+"files/"+id+"/permissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:"reader",type:"anyone"})});
+   S.me.shareId=id;S.me.updatedAt=Date.now();save();paint();toast("Friend link is on")}catch(e){console.warn(e);toast("Couldn’t make the friend link")}}}).requestAccessToken(user?{prompt:"",hint:user.email}:{})}
+async function shareOff(){if(!live())return connect();try{await api(API+"files/"+S.me.shareId,{method:"DELETE"});delete S.me.shareId;pubLast="";S.me.updatedAt=Date.now();save();paint();toast("Sharing stopped")}catch(e){toast("Couldn’t stop sharing, try again")}}
+const ckey=id=>"rg.fr."+id;
+async function load(id){const r=await fetch(API+"files/"+id+"?alt=media&key="+encodeURIComponent(APIKEY));if(!r.ok)throw Error("friend "+r.status);const d=await r.json();if(!d||d.app!=="RateGraph"||d.type!=="friend")throw Error("not a friend file");
+ const o={nick:txt(d.nick,40)||"Friend",username:txt(d.username,20).replace(/[^a-z0-9_]/g,""),icon:okU(d.icon),copy:!!d.copy,charts:(Array.isArray(d.charts)?d.charts:[]).slice(0,500).map(safeChart).filter(Boolean)};jset(ckey(id),o);return o}
+const parseLink=v=>{const m=String(v).match(/friend=([A-Za-z0-9_-]+)/);const id=m?m[1]:String(v).trim();return okId(id)&&id.length>15?id:null};
+async function add(v){const id=parseLink(v);if(!id)return toast("That isn’t a friend link");if(!APIKEY)return toast("Friends aren’t set up on this site yet");if(id===S.me.shareId)return toast("That’s your own link");
+ try{const o=await load(id);S.friends=(S.friends||[]).filter(f=>f.id!==id).concat({id,nick:o.nick,username:o.username,addedAt:Date.now()});S.metaAt=Date.now();save();paint();toast("Added "+o.nick)}catch(e){console.warn(e);toast("Couldn’t open that link. Ask your friend to check it.")}}
+const av=o=>`<span class="av sm">${o&&o.icon?`<img src="${o.icon}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(((o&&o.nick)||"?")[0].toUpperCase())}</span>`;
+function sheet(){const L=S.friends||[];return mh("Friends","",tb("xs","Done","b"))+(!APIKEY?`<div class="note"><span class="sp">Friends need one more setup step by the site owner (a Google API key).</span></div>`:"")
+ +`<div class="sec">My friend link</div>`+(S.me.shareId?`<div class="grp"><button class="lr" data-a="frcopyl"><span class="sp"><b>Copy my friend link</b><span class="mut" style="display:block">Anyone with it can see your charts and ratings</span></span></button><button class="lr" data-a="frok"><span class="sp">Friends may copy my charts</span><span class="mut">${S.me.copyOk?"On":"Off"}</span></button><button class="lr red" data-a="froff"><span class="sp">Stop sharing</span></button></div>`:`<button class="btn" data-a="fron" style="margin-top:0" ${APIKEY?"":"disabled"}>Turn on my friend link</button><p class="mut" style="font-size:13px;margin:8px 4px">Off by default. Your notes, dates and email are never shared.</p>`)
+ +`<div class="sec">Add a friend</div><div class="grp"><label class="lr fl"><span>Link</span><input id="frin" placeholder="Paste their friend link" autocomplete="off"></label></div><button class="btn" data-a="fradd" style="margin-top:0">Add friend</button>`
+ +`<div class="sec">My friends</div>`+(L.length?`<div class="grp">${L.map(f=>`<div class="lr"><button class="sp" data-a="fropen2" data-id="${esc(f.id)}" style="display:flex;gap:10px;align-items:center;background:none;text-align:left;padding:0">${av(jget(ckey(f.id))||f)}<span class="sp"><b>${esc(f.nick)}</b><span class="mut" style="display:block">@${esc(f.username||"")}</span></span></button><button class="ib" data-a="frrm" data-id="${esc(f.id)}">${ic("x")}</button></div>`).join("")}</div>`:`<div class="lr dash">No friends yet</div>`)}
+const paint=()=>{if(!$("#ov").hidden&&SHK==="frs2")$("#sh").innerHTML=sheet()};
+function view(o){return mh(esc(o.nick),tb("mfr","Back"),tb("xs","Done","b"))+(o.charts.length?`<div class="pg">${o.charts.map((x,i)=>`<div class="tl" data-a="frch" data-i="${i}"><div class="pz${sqK(x.kind)?" sq":""}" style="${cover(x)}">${x.poster?"":esc(x.name.slice(0,2).toUpperCase())}<i class="bd">★ ${bdg(x)}</i></div><b>${esc(x.name)}</b></div>`).join("")}</div>`:`<div class="lr dash">Nothing shared yet</div>`)}
+async function open(id){let o=jget(ckey(id));if(o){FR=o;$("#sh").innerHTML=view(o)}else $("#sh").innerHTML=mh("Friend",tb("mfr","Back"),"")+`<div class="lr dash">Loading…</div>`;
+ if(!APIKEY)return;try{const n=await load(id);FR=n;if(SHK==="frs2"&&!$("#ov").hidden)$("#sh").innerHTML=view(n)}catch(e){if(!o)toast("Couldn’t load. They may have stopped sharing.")}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==="mfr"){closeDr();if($("#ov").hidden||SHK!=="frs2"){closeRaw();openSheet("frs2",sheet())}else $("#sh").innerHTML=sheet();return}
+ if(a==="fron")shareOn();else if(a==="froff")shareOff();
+ else if(a==="frok"){S.me.copyOk=!S.me.copyOk;S.me.updatedAt=Date.now();save();paint();publish()}
+ else if(a==="frcopyl"){copyText(link()).then(()=>toast("Friend link copied")).catch(()=>toast(link()))}
+ else if(a==="fradd")add($("#frin").value);
+ else if(a==="frrm"){S.friends=(S.friends||[]).filter(f=>f.id!==id);S.metaAt=Date.now();try{localStorage.removeItem(ckey(id))}catch(x){}save();paint()}
+ else if(a==="fropen2")open(id);
+ else if(a==="frch"&&FR){const x=FR.charts[+b.dataset.i];if(!x)return;closeRaw();V={p:"chart",id:x.id,t:"eps",s:0,ro:{nick:FR.nick,icon:FR.icon,charts:FR.charts,friend:true,copy:FR.copy,preview:false}};render()}
+ else if(a==="frtake"){const c=cur();if(!c||!V.ro||!V.ro.friend)return;const n=safeChart(c);n.id=uid();n.createdAt=n.updatedAt=Date.now();S.charts.unshift(n);V={p:"chart",id:n.id,t:"eps",s:0};save();render();toast("Copied to My charts")}
+});
+window.RGF={publish,copyH:c=>V.ro&&V.ro.friend&&V.ro.copy?`<button class="btn" data-a="frtake">Copy to my charts</button>`:""};
+/* opening a friend link */
+const pend=()=>{const m=location.hash.match(/friend=([A-Za-z0-9_-]+)/);if(m){jset("rgc.friend",m[1]);history.replaceState(null,"",location.pathname)}};pend();addEventListener("hashchange",pend);
+setInterval(()=>{const id=jget("rgc.friend");if(id&&!AUTH&&!NEED&&$("#ov").hidden&&isG()){jset("rgc.friend",null);openSheet("frs2",sheet());const i=$("#frin");if(i)i.value=location.origin+location.pathname+"#friend="+id}},1200);
+window.RGC={now:()=>{dirty=true;sync()},soon:()=>{dirty=true;jset("rgc.pending",1);if(mine())soon()},isG,
   text:()=>mine()&&live()?status:again,
   row:()=>mine()&&live()?`<div class="lr"><span class="sp">Google account</span><span class="mut">${esc(user.email||"Connected")}</span></div>`
     :`<button class="lr" data-a="gsi"><span class="sp">Continue with Google<span class="mut" style="display:block">Resume syncing to your Drive</span></span></button>`};
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="rgx"){jset("rgc.snooze",Date.now()+432e5);bar();return}
   if(a==="gsi")connect();
   else if(a==="gclaim")claim();
   else if(a==="gretry"){if(live())checkName();else connect()}

@@ -204,6 +204,23 @@ html[data-theme=pear].lite .sh,html[data-theme=pear].lite .dr>div{background-col
 @media(prefers-color-scheme:dark){html[data-theme=pear].lite .sh,html[data-theme=pear].lite .dr>div{background-color:#1c1c1e!important}}
 #rgb{display:flex;gap:2px;align-items:center;white-space:nowrap;padding:2px 4px}#rgb button{background:none;color:inherit;font:inherit;padding:7px 10px}
 
+/* 1.2.3 built-in Light and Dark */
+:root[data-theme="light"]{--bg:#f5f5f7;--card:#fff;--card2:#e9e9ee;--tx:#111114;--mut:#66666f;--sep:rgba(17,17,20,.12);--bd:var(--sep);--ac:#0a6cff;--onac:#fff;--lk:#0a6cff;--po:#fff;--pn:rgba(255,255,255,.92);--pb:rgba(17,17,20,.08);--sh:0 8px 24px rgba(17,17,20,.08);color-scheme:light}
+:root[data-theme="dark"]{--bg:#0c0c0f;--card:#1b1b21;--card2:#26262e;--tx:#f4f4f6;--mut:#9d9da8;--sep:rgba(255,255,255,.11);--bd:var(--sep);--ac:#6ea8ff;--onac:#07101f;--lk:#86b6ff;--po:#2c2c35;--pn:rgba(27,27,33,.94);--pb:rgba(255,255,255,.1);--sh:0 10px 28px rgba(0,0,0,.5);color-scheme:dark}
+[data-theme="dark"] body,[data-theme="light"] body{background:var(--bg)}
+/* custom theme layers and editor */
+.titem{position:absolute;z-index:4;pointer-events:none;transform-origin:center}.titem.back{z-index:-1}.titem img{width:100%;display:block}.titem .btn{width:100%;margin:0;pointer-events:auto}
+.titem.edit{pointer-events:auto;cursor:move;touch-action:none;outline:1.5px dashed var(--ac);outline-offset:3px}.titem.edit.back{z-index:3;opacity:.85}.titem.edit .btn{pointer-events:none}.titem.sel{outline:2.5px solid var(--ac)}
+#tdraw{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}#tdraw.on{z-index:40;pointer-events:auto;touch-action:none;cursor:crosshair}
+.tediting .nav{display:none}.tediting main{padding-bottom:60vh}
+#tp{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(640px,100%);z-index:60;background:var(--po,#fff);color:var(--tx);border:1px solid var(--sep);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.3);padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.thead{display:flex;gap:8px;align-items:center}.thead>button{font-weight:700;background:var(--ac);color:var(--onac);padding:8px 12px;border-radius:99px;flex:none}
+.ttabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.ttabs button,.tchips button{flex:0 0 auto;padding:8px 11px;border-radius:99px;background:var(--card2);font-size:13px}.ttabs .on,.tchips .on{background:var(--tx);color:var(--bg)}
+.tbody{max-height:38vh;overflow:auto;padding-top:8px}#tp.min .tbody,#tp.min .ttabs{display:none}#tp.min{width:auto;border-radius:99px;bottom:calc(14px + env(safe-area-inset-bottom,0px));border-bottom:1px solid var(--sep);padding:6px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 2px;font-size:14px}.tr input[type=color]{width:52px;height:34px;border:0;padding:0;background:none}.tr input[type=range]{flex:1;max-width:60%}.tr select,.tr input:not([type]),#tname,#tblabel{background:var(--card2);color:var(--tx);border:0;border-radius:10px;padding:8px;font-size:16px;max-width:60%}
+.tsel{border-top:1px solid var(--sep);margin-top:8px;padding-top:6px}#tp .btn{display:block;text-align:center;margin:8px 0;padding:11px}#tp .lnk{display:block;margin:6px auto}
+#tp input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;accent-color:var(--ac);height:auto;border:0}#tp input[type=checkbox]{accent-color:var(--ac)}.tbody{border-top:1px solid var(--sep);margin-top:8px}
+
 </style></head><body>
 <main></main>
 <div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
@@ -217,14 +234,14 @@ html[data-theme=pear].lite .sh,html[data-theme=pear].lite .dr>div{background-col
    SAVING: everything autosaves on the device (IndexedDB, schema-versioned). Settings > Data & storage has Data backup (small JSON of all graphs + account for cross-device) and full backup.
    ONLINE (optional): sign-in, the Community page and shared pictures use the claude.ai runtime (window.claude). On your own host that object does not exist, so the app runs fully local.
    To connect your own server, replace the functions in the ONLINE ADAPTER section near the end: boot, sync, loadCom, register, upl, saveBlob. */
-const APP={name:"RateGraph",version:"1.2.2",build:"2026.12.26"};
+const APP={name:"RateGraph",version:"1.2.3",build:"2026.12.27"};
 const SEEN_KEY="rg.seenVer";
 /* RELEASING: change APP.version + APP.build below and rewrite this list. The popup shows once per version. */
 const WHATSNEW=[
-  "Friends: share your friend link, add friends and see what they rated.",
-  "Search finds things from fewer letters, artists have pictures and covers are sharper.",
-  "Fewer Google reconnect prompts.",
-  "Fixed looks bugs on phones and script bugs."
+  "New Dark theme next to Pear and Light.",
+  "Make your own theme: colours, fonts, buttons, backgrounds and textures.",
+  "Add photos and stickers to your Home page, and draw on the background.",
+  "Save themes with a name, then export or import them as files."
 ];
 
 
@@ -232,7 +249,7 @@ const WHATSNEW=[
 
 
 /* Contact details shown in the Terms of Service and Privacy Policy. Edit here if they change. */
-const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 26, 2026",v:"2026-12-26"};
+const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 27, 2026",v:"2026-12-27"};
 
 
 
@@ -451,8 +468,8 @@ document.addEventListener("click",ev=>{
  else if(a==="so"){SO[t.dataset.k]=t.dataset.v;render()}
  else if(a==="sdl")saveImg()
  else if(a==="ms"){closeDr();V.p="set";V.ro=null;render()}
- else if(a==="mt")openSheet("thm",themeSheet2())
- else if(a==="th"){S.theme=t.dataset.v;applyTheme();save();render();$("#sh").innerHTML=themeSheet2()}
+ else if(a==="mt")openSheet("thm",RGT.list())
+ else if(a==="th"){S.theme=t.dataset.v;S.metaAt=Date.now();applyTheme();save();render();$("#sh").innerHTML=RGT.list()}
  else if(a==="pr"){BT=JSON.parse(JSON.stringify(PRE[+t.dataset.v][1]));liveBk();$("#sh").innerHTML=bktSheet()}
  else if(a==="cadd"){const v=$("#cn").value.trim();c.cast=c.cast||[];if(v&&c.cast.length<100){c.cast.push(v);up()}}
  else if(a==="crm"){c.cast.splice(i,1);up()}
@@ -596,6 +613,7 @@ const mkImp=(name,rows,kd)=>{const film=!!kd;const m=new Map();rows.forEach(r=>{
 
 
 function doImport(t){t=t.replace(/^\uFEFF/,"").trim();if(!t)return 0;
+if(window.RGT&&RGT.tryImport(t))return 1;
  {const jn=importJson(t);if(jn!==undefined)return jn}
  const T=csv(t);if(T.length<2)return 0;const H=T[0].map(h=>h.trim().toLowerCase()),F=re=>H.findIndex(h=>re.test(h));
  let iR=F(/^(your rating|my rating|rating|score|your score)$/);if(iR<0)iR=H.findIndex(h=>h.includes("rating")&&!h.includes("imdb"));
@@ -927,7 +945,7 @@ addEventListener("pagehide",flush);
 
 /* ===== LEGAL ===== */
 const TERMS=()=>[["1. Agreement", "By creating a profile or using RateGraph (the App) you agree to these Terms and to the Privacy Policy. If you do not agree, do not use the App."], ["2. What the App does", "RateGraph lets you rate series, anime, films, games, books, manga, albums, songs and artists, organise them into charts, make characters and franchises, search public sources for titles, and, if you choose, share your charts with friends. Nothing is streamed or sold."], ["3. Age", "You must be at least 13 years old."], ["4. Account", "You sign in with your Google account and choose a nickname and a permanent username. Give accurate information, do not impersonate anyone and keep your Google account and devices secure."], ["5. Your content", "What you add stays yours. You are responsible for it, including pictures you upload, and you must have the right to use it. Do not add content that is illegal, hateful, sexually exploitative, harassing or that infringes someone’s rights."], ["6. Storage and sync", "Your data is kept on your device and in your own Google Drive. Google access lasts about an hour, so you may be asked to reconnect before changes sync. Keep your own backups (Settings, Backup & sync)."], ["7. Friends and sharing", "Sharing is off until you turn on your friend link. While it is on, anyone who has the link can see your nickname, username, photo and charts, including ratings, but not your private entry notes or watch dates. You choose whether friends may copy your charts. You can stop sharing at any time; copies or screenshots others already made cannot be taken back."], ["8. Search results and other sources", "Browse shows information and pictures from TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList, and sign-in and storage use Google. They have their own terms. Titles, descriptions and pictures belong to their owners and the App is not affiliated with or endorsed by them or by Series Graph."], ["9. Acceptable use", "Do not attack, overload, scrape or misuse the App or the services it uses."], ["10. Availability", "The App is free and provided as is, without warranties. Features may change or stop, and data could be lost. To the extent the law allows, the developer is not liable for indirect damages or lost data."], ["11. Ending", "You can stop using the App at any time and delete your account in Account settings, which deletes your RateGraph data in your Google Drive and on that device."], ["12. Changes", "These Terms may be updated. You will be asked to agree again when the changes matter."], ["13. Contact", "Luka Velic (individual developer), lukavelic2303@gmail.com."]];
-const PRIV=()=>[["1. Summary", "RateGraph has no server or database of its own. Your data stays on your device and in your own Google Drive. No ads, no tracking, and we do not sell data."], ["2. Google sign-in and Drive", "When you sign in, the App asks Google for your name, email address and permission to use a hidden app-data folder in your Drive (drive.appdata). It saves your charts, ratings, notes, dates, pictures, characters, franchises, friends list, nickname, username, photo and settings there. It cannot see your other Drive files. This happens in your browser; the developer receives no copy. Use of information from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements."], ["3. Friend link (optional)", "If you turn on your friend link, the App also asks for permission to manage the files it creates (drive.file) and creates one file in your Drive that anyone with the link can read. It holds your nickname, username, photo and charts with ratings and descriptions. It does not hold your email, private entry notes or watch dates. Turning sharing off deletes that file. Friends’ shared charts you view are saved on your device."], ["4. Browse search", "Your search words go straight from your browser to TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList, and pictures load from their servers, so they can see your IP address. Your account and ratings are not sent to them."], ["5. On your device", "Your data, friends’ shared charts and a temporary Google access token (about one hour) are kept in your browser’s storage. The App never sees your Google password."], ["6. Who else is involved", "Google (sign-in and storage) and GitHub Pages (hosting, which may log visits) process data under their own policies. We may disclose information if the law requires it."], ["7. Deleting your data", "Delete your account in Account settings to remove your RateGraph data from your Drive and that device, and turn off your friend link first. You can also revoke access and delete app data at myaccount.google.com/permissions."], ["8. Your rights", "Depending on where you live (for example under the GDPR or CCPA) you may access, correct, delete, export or object to the use of your data: use the App’s edit and backup tools or contact us."], ["9. Children", "The App is not for children under 13."], ["10. Changes and contact", "We may update this policy and will ask you to review it when changes matter. Luka Velic, lukavelic2303@gmail.com."]];
+const PRIV=()=>[["1. Summary", "RateGraph has no server or database of its own. Your data stays on your device and in your own Google Drive. No ads, no tracking, and we do not sell data."], ["2. Google sign-in and Drive", "When you sign in, the App asks Google for your name, email address and permission to use a hidden app-data folder in your Drive (drive.appdata). It saves your charts, ratings, notes, dates, pictures, characters, franchises, friends list, custom themes (with the photos you add to them), nickname, username, photo and settings there. It cannot see your other Drive files. This happens in your browser; the developer receives no copy. Use of information from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements."], ["3. Friend link (optional)", "If you turn on your friend link, the App also asks for permission to manage the files it creates (drive.file) and creates one file in your Drive that anyone with the link can read. It holds your nickname, username, photo and charts with ratings and descriptions. It does not hold your email, private entry notes or watch dates. Turning sharing off deletes that file. Friends’ shared charts you view are saved on your device."], ["4. Browse search", "Your search words go straight from your browser to TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList, and pictures load from their servers, so they can see your IP address. If a custom theme uses a special font, it loads from Google Fonts. Your account and ratings are not sent to them."], ["5. On your device", "Your data, friends’ shared charts and a temporary Google access token (about one hour) are kept in your browser’s storage. The App never sees your Google password."], ["6. Who else is involved", "Google (sign-in and storage) and GitHub Pages (hosting, which may log visits) process data under their own policies. We may disclose information if the law requires it."], ["7. Deleting your data", "Delete your account in Account settings to remove your RateGraph data from your Drive and that device, and turn off your friend link first. You can also revoke access and delete app data at myaccount.google.com/permissions."], ["8. Your rights", "Depending on where you live (for example under the GDPR or CCPA) you may access, correct, delete, export or object to the use of your data: use the App’s edit and backup tools or contact us."], ["9. Children", "The App is not for children under 13."], ["10. Changes and contact", "We may update this policy and will ask you to review it when changes matter. Luka Velic, lukavelic2303@gmail.com."]];
 const legalSheet=w=>mh(w==="t"?"Terms of Service":"Privacy Policy","",tb("xr","Done","b"))+`<div class="legal"><p class="mut">Last updated ${LEGAL.updated}</p>${(w==="t"?TERMS():PRIV()).map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join("")}</div>`;
 
 
@@ -1224,7 +1242,7 @@ function colsN(){return Math.max(1,Math.min(6,S.cols||2))}
 
 
 
-function applyTheme(){const t=S.theme==="light"?"light":"pear",d=document.documentElement;d.dataset.theme=t;d.classList.toggle("lite",!!S.lite);d.style.setProperty("--cols",colsN()+wideExtra());requestAnimationFrame(()=>{const v=getComputedStyle(d).getPropertyValue("--bg").trim()||"#000";document.querySelectorAll("meta[name=theme-color]").forEach(m=>m.content=v)})}
+function applyTheme(){const t=window.RGT?RGT.base(S.theme):S.theme==="light"?"light":"pear",d=document.documentElement;d.dataset.theme=t;d.classList.toggle("lite",!!S.lite);d.style.setProperty("--cols",colsN()+wideExtra());requestAnimationFrame(()=>{const v=getComputedStyle(d).getPropertyValue("--bg").trim()||"#000";document.querySelectorAll("meta[name=theme-color]").forEach(m=>m.content=v)})}
 /* bigger screens fit more charts per row */
 function wideExtra(){const w=innerWidth;return w>=1500?3:w>=1100?2:w>=760?1:0}
 let _rz;addEventListener("resize",()=>{clearTimeout(_rz);_rz=setTimeout(()=>{try{applyTheme()}catch(e){}},150)});
@@ -1314,7 +1332,7 @@ const sortSheet=()=>{const f=S.filter||"all";return mh("Sort & filter","",tb("xr
 
 
 
-const setV=()=>bigNb("Settings","","")+`<div class="grp"><button class="lr" data-a="ma"><span class="av" style="width:56px;height:56px;font-size:22px">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Set up your profile")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"Edit profile"}</span></span>${ic("chev")}</button></div><div class="sec">Ratings</div><div class="grp">${ar("mi","dl","Import","","#0a84ff")}${ar("mb","bar","Rating chart","Buckets","#ff8c20")}</div><div class="sec">Customize</div><div class="grp"><div class="lr"><span class="sp">Charts per row<span class="mut" style="display:block">${colsN()} across</span></span><div class="stp"><button data-a="cm" aria-label="Fewer per row">−</button><button data-a="cplus" aria-label="More per row">+</button></div></div><label class="lr"><span class="sp">Recently edited first<span class="mut" style="display:block">Charts you work on stay on top</span></span><input type="checkbox" id="rec2" ${S.recent!==false?"checked":""}></label><button class="lr" data-a="srt"><span class="sp">Sort and filter</span><span class="mut">${(S.order||"new")==="new"?"Newest first":"Oldest first"}</span>${ic("chev")}</button></div><div class="sec">Appearance</div><div class="grp">${ar("mt","pal","Theme",THN[S.theme==="light"?"light":"pear"],"#5e5ce6")}</div><div class="sec">Data</div><div class="grp">${ar("dt","cloud","Backup & sync",window.RGC&&RGC.isG()?(RGC.text().startsWith("Synced")?"On":"Paused"):cloudShort(),"#34c759")}</div><div class="sec">Legal</div><div class="grp">${ar("tos","doc","Terms of Service","","#8e8e93")}${ar("prv","lock","Privacy Policy","","#8e8e93")}</div><div class="sec">About</div><div class="grp">${ar("ab","info","About RateGraph",APP.version,"#8e8e93")}</div><div class="ft" style="margin-top:-10px">${APP.name} is inspired by Series Graph and is not affiliated with it.</div>`;
+const setV=()=>bigNb("Settings","","")+`<div class="grp"><button class="lr" data-a="ma"><span class="av" style="width:56px;height:56px;font-size:22px">${avIn(ME&&ME.icon,ME&&ME.nick)}</span><span class="sp"><b>${esc(ME?ME.nick:"Set up your profile")}</b><span class="mut" style="display:block">${ME&&ME.username?"@"+esc(ME.username):"Edit profile"}</span></span>${ic("chev")}</button></div><div class="sec">Ratings</div><div class="grp">${ar("mi","dl","Import","","#0a84ff")}${ar("mb","bar","Rating chart","Buckets","#ff8c20")}</div><div class="sec">Customize</div><div class="grp"><div class="lr"><span class="sp">Charts per row<span class="mut" style="display:block">${colsN()} across</span></span><div class="stp"><button data-a="cm" aria-label="Fewer per row">−</button><button data-a="cplus" aria-label="More per row">+</button></div></div><label class="lr"><span class="sp">Recently edited first<span class="mut" style="display:block">Charts you work on stay on top</span></span><input type="checkbox" id="rec2" ${S.recent!==false?"checked":""}></label><button class="lr" data-a="srt"><span class="sp">Sort and filter</span><span class="mut">${(S.order||"new")==="new"?"Newest first":"Oldest first"}</span>${ic("chev")}</button></div><div class="sec">Appearance</div><div class="grp">${ar("mt","pal","Theme",String(S.theme).startsWith("custom:")?esc(((S.themes||[]).find(x=>"custom:"+x.id===S.theme)||{}).name||"Custom"):({light:"Light",dark:"Dark"})[S.theme]||"Pear","#5e5ce6")}</div><div class="sec">Data</div><div class="grp">${ar("dt","cloud","Backup & sync",window.RGC&&RGC.isG()?(RGC.text().startsWith("Synced")?"On":"Paused"):cloudShort(),"#34c759")}</div><div class="sec">Legal</div><div class="grp">${ar("tos","doc","Terms of Service","","#8e8e93")}${ar("prv","lock","Privacy Policy","","#8e8e93")}</div><div class="sec">About</div><div class="grp">${ar("ab","info","About RateGraph",APP.version,"#8e8e93")}</div><div class="ft" style="margin-top:-10px">${APP.name} is inspired by Series Graph and is not affiliated with it.</div>`;
 
 
 
@@ -1527,6 +1545,7 @@ function parseRate(x){x=String(x).trim().replace(",",".");if(!x)return null;if(x
 /* ===== v1.1.2: bucket presets + history ===== */
 const bpkSheet=c=>mh("Rating buckets","",tb("xs","Done","b"))+`<p class="mut" style="margin:0 4px 8px">Choose the buckets this chart uses. Your default comes from Settings, Rating buckets.</p><div class="grp"><button class="lr" data-a="bpick" data-i="-1"><span class="sp"><b>Default (your buckets)</b><span style="display:flex;gap:3px;margin-top:5px">${(S.bk||DB).map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${c.bks?"":ic("ok")}</button>${(S.bps||[]).map((p,i)=>`<button class="lr" data-a="bpick" data-i="${i}"><span class="sp"><b>${esc(p.name)}</b><span style="display:flex;gap:3px;margin-top:5px">${p.bk.map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${JSON.stringify(p.bk)===JSON.stringify(c.bks)?ic("ok"):""}</button>`).join("")}</div>`;
 const HISTORY=[
+ ["1.2.3","New Dark theme next to Pear and Light.","Custom themes: colours, fonts, buttons, backgrounds, textures, photos, stickers and drawing.","Export and import themes as files."],
  ["1.2.2","Friends: share a friend link, add friends and see their charts.","Better Browse search, artist pictures and sharper covers.","Fixes: popup repeating, see-through menus on some phones, fewer Google reconnect prompts.","Updated Terms and Privacy Policy."],
  ["1.2.1","Browse: search films, series, anime, manga, books, artists, albums and songs, and add them as ready-made charts.","New chart types: Anime and Manga."],
  ["1.2.0","Albums, Songs and Artists: rate each with its own set of features.","Link songs to albums and albums to artists. Artists get a discography chart.","Every feature now explains what it means.","A radar graph shows the shape of your ratings on films, games, books and music.","Music filter on Home."],
@@ -1570,7 +1589,7 @@ Object.assign(IDB,{del(k){return new Promise(r=>{if(!this.db)return r(false);try
 
 const okU=u=>typeof u==="string"&&/^(data:image\/|\/_blob\/|https:\/\/([a-z0-9-]+\.)*(tvmaze\.com|tmdb\.org|mzstatic\.com|openlibrary\.org|myanimelist\.net)\/[^"'()\\\s<>]*$)/i.test(u)?u:null;
 
-function migrate(){S.charts=S.charts||[];S.charts.forEach(c=>{c.cast=c.cast||[];c.tags=c.tags||[];c.kind=c.kind||"series";const t=parseInt(String(c.id).slice(0,8),36);c.createdAt=c.createdAt||(t>1e12&&t<4e12?t:0);c.updatedAt=c.updatedAt||c.createdAt;c.poster=okU(c.poster);c.hq=typeof c.hq==="string"&&c.hq.startsWith("img:")?c.hq:okU(c.hq);(c.seasons||[]).forEach(x=>x.eps.forEach(e=>{e.img=okU(e.img)}))});if(S.theme!=="light")S.theme="pear";S.cols=S.cols||2;S.v=3;migrateCast()}
+function migrate(){S.charts=S.charts||[];S.charts.forEach(c=>{c.cast=c.cast||[];c.tags=c.tags||[];c.kind=c.kind||"series";const t=parseInt(String(c.id).slice(0,8),36);c.createdAt=c.createdAt||(t>1e12&&t<4e12?t:0);c.updatedAt=c.updatedAt||c.createdAt;c.poster=okU(c.poster);c.hq=typeof c.hq==="string"&&c.hq.startsWith("img:")?c.hq:okU(c.hq);(c.seasons||[]).forEach(x=>x.eps.forEach(e=>{e.img=okU(e.img)}))});if(!["light","dark"].includes(S.theme)&&!String(S.theme).startsWith("custom:"))S.theme="pear";S.cols=S.cols||2;S.v=3;migrateCast()}
 
 const stripC=c=>{const sp=u=>u&&(u.startsWith("data:")||u.startsWith("img:"))?null:u;return{...c,poster:sp(c.poster),hq:sp(c.hq),seasons:c.seasons.map(s=>({...s,eps:s.eps.map(e=>({...e,img:sp(e.img)}))}))}};
 
@@ -1794,7 +1813,7 @@ function merge(l,r){
   if(newer&&r.me&&l.me)out.me={...r.me,icon:r.me.icon||l.me.icon,ico:r.me.ico||l.me.ico};
   out.del=del;out.charts=[...m.values()].filter(c=>!(del[c.id]>=at(c)));
   const un=(x,y)=>{const q=new Map((x||[]).map(z=>[z.id,z]));(y||[]).forEach(z=>{const o=q.get(z.id);if(!o||at(z)>at(o))q.set(z.id,z)});return[...q.values()].filter(z=>!(del[z.id]>=at(z)))};
-  out.chars=un(l.chars,r.chars);out.fr=un(l.fr,r.fr);
+  out.chars=un(l.chars,r.chars);out.fr=un(l.fr,r.fr);out.themes=un(l.themes,r.themes);out.timg=Object.assign({},r.timg,l.timg);
   return out;
 }
 const uiBusy=()=>(!$("#ov").hidden&&SHK==="ep")||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName);
@@ -1985,4 +2004,163 @@ document.addEventListener("click",async e=>{
 })();
 })();
 
-</script></body></html>
+</script><script>
+/* ===== Themes 1.2.3: Pear, Light, Dark and custom themes ===== */
+(()=>{
+const FONTS=["System","Inter","Poppins","Montserrat","Oswald","Bebas Neue","Playfair Display","Merriweather","Fredoka","Lobster","Pacifico","Caveat","Indie Flower","Permanent Marker","Space Mono","Press Start 2P"];
+const TEXTURES=[["none","None"],["matte","Matte"],["glossy","Glossy"],["paper","Paper"],["crayon","Crayon"],["coffee","Coffee"],["drawn","Drawn"]];
+const ROLES=[["title","Page titles"],["chart","Series and chart names"],["name","Username"],["button","Buttons"],["body","Normal text"]];
+const COLORS=[["bg","Background"],["bg2","Second background"],["card","Cards"],["text","Text"],["mut","Quiet text"],["accent","Buttons and links"],["btnText","Button text"]];
+const BTNS=[["pill","Pill"],["rounded","Rounded"],["square","Square"],["outline","Outline"],["glass","Glass"]];
+const ACTS=[["new","New chart"],["mc","Browse"],["mfr","Friends"],["mchars","Characters"],["mb","Rating buckets"]];
+const BASE={light:{bg:"#f5f5f7",bg2:"#e8eefc",card:"#ffffff",text:"#111114",mut:"#66666f",accent:"#0a6cff",btnText:"#ffffff"},
+ dark:{bg:"#0c0c0f",bg2:"#161a2b",card:"#1b1b21",text:"#f4f4f6",mut:"#9d9da8",accent:"#6ea8ff",btnText:"#07101f"}};
+let ED=null,TAB="colors",SEL=null,DRAW=false,ERASE=false,PEN={c:"#ff3b6b",w:6};
+const uidT=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hex=(x,d)=>/^#[0-9a-f]{6}$/i.test(x)?x:d;
+const clamp=(n,a,b,d)=>typeof n==="number"&&isFinite(n)?Math.max(a,Math.min(b,n)):d;
+const rgba=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)},${a})`;
+const imgs=()=>S.timg||(S.timg={});
+const okImg=u=>typeof u==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u);
+const activeT=()=>ED||(String(S.theme).startsWith("custom:")?(S.themes||[]).find(t=>t.id===S.theme.slice(7)):null);
+const fresh=base=>({id:uidT("th_"),name:"",base,colors:{...BASE[base]},bgMode:"solid",texture:"none",tex:.5,bgImg:null,fonts:{title:"System",chart:"System",name:"System",button:"System",body:"System"},btn:"pill",shadow:true,alpha:1,items:[],strokes:[]});
+
+/* textures are generated, so nothing is downloaded */
+const noise=(f,o,c)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='${o}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${c} 0 0 0 0 ${c} 0 0 0 0 ${c} 0 0 0 .9 0'/></filter><rect width='240' height='240' filter='url(#n)'/></svg>`)}")`;
+function texture(t,dark){const c=dark?1:0;return{none:"none",matte:noise(.9,2,c),paper:noise(".04",5,c),crayon:noise(".9 .06",2,c),
+ glossy:"linear-gradient(115deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 34%,rgba(255,255,255,0) 46%),linear-gradient(115deg,rgba(255,255,255,0) 60%,rgba(255,255,255,.3) 70%,rgba(255,255,255,0) 80%)",
+ coffee:"radial-gradient(circle at 18% 22%,transparent 62px,rgba(120,72,30,.55) 66px,rgba(120,72,30,.12) 72px,transparent 76px),radial-gradient(circle at 84% 70%,transparent 90px,rgba(120,72,30,.45) 95px,transparent 104px),radial-gradient(ellipse at 50% 100%,rgba(150,95,45,.45),transparent 60%),linear-gradient(rgba(170,120,70,.22),rgba(170,120,70,.22))",
+ drawn:`repeating-linear-gradient(47deg,transparent 0 11px,rgba(${c*255},${c*255},${c*255},.16) 11px 12px),repeating-linear-gradient(-52deg,transparent 0 17px,rgba(${c*255},${c*255},${c*255},.1) 17px 18px)`}[t]||"none"}
+
+function fontLink(t){const want=t?[...new Set(Object.values(t.fonts))].filter(f=>f!=="System"&&FONTS.includes(f)):[];
+ let l=document.getElementById("tfont");if(!want.length){if(l)l.remove();return}
+ const href="https://fonts.googleapis.com/css2?"+want.map(f=>"family="+f.replace(/ /g,"+")).join("&")+"&display=swap";
+ if(!l){l=document.createElement("link");l.id="tfont";l.rel="stylesheet";document.head.appendChild(l)}if(l.href!==href)l.href=href}
+
+function css(t){const k=t.colors,dark=t.base==="dark",card=rgba(k.card,t.alpha),ff=f=>f==="System"?'-apple-system,BlinkMacSystemFont,system-ui,sans-serif':`"${f}",system-ui,sans-serif`;
+ const img=t.bgImg&&okImg(imgs()[t.bgImg])?`url("${imgs()[t.bgImg]}") center/cover no-repeat,`:"";
+ const radius={pill:"99px",rounded:"14px",square:"4px",outline:"14px",glass:"18px"}[t.btn]||"99px";
+ let s=`:root[data-theme]{--bg:${k.bg};--card:${card};--card2:${rgba(k.text,.1)};--tx:${k.text};--mut:${k.mut};--sep:${rgba(k.text,.15)};--bd:${rgba(k.text,.15)};--ac:${k.accent};--lk:${k.accent};--onac:${k.btnText};--po:${k.card};--pn:${rgba(k.card,.8)};--pb:${rgba(k.text,.12)};color-scheme:${dark?"dark":"light"}}
+html{background:${k.bg}!important}body{background:transparent!important;color:var(--tx);font-family:${ff(t.fonts.body)}}body::before{background:${k.bg}!important}
+#tbg,#ttex{position:fixed;inset:0;pointer-events:none}#tbg{z-index:-3;background:${img}${t.bgMode==="gradient"?`linear-gradient(160deg,${k.bg},${k.bg2})`:k.bg}}
+#ttex{z-index:-2;background:${texture(t.texture,dark)};opacity:${t.texture==="glossy"||t.texture==="coffee"?t.tex:t.tex*.35}}
+.nb:not(.gh){background:${k.bg}!important}.sh,.dr>div{background:${k.bg}!important}
+.tt,h1,.lt,.sec{font-family:${ff(t.fonts.title)}}.tl b,.hero h2,.rh h2,.hero b{font-family:${ff(t.fonts.chart)}}.dr b,.dr h2,.who,.av{font-family:${ff(t.fonts.name)}}button,.btn,.tb,.pills button,.tabs button,.nav{font-family:${ff(t.fonts.button)}}
+.btn,.pri,.tb,.ib,.pills button,.tabs button,.seg button,.nav,.nav button{border-radius:${radius}!important}
+${t.shadow?".grp,.card,.btn,.tl .pz{box-shadow:0 8px 24px rgba(0,0,0,.18)!important}":".grp,.card,.btn,.tl .pz,.nav{box-shadow:none!important}"}
+.btn,.pri{background:${k.accent}!important;color:${k.btnText}!important}`;
+ if(t.btn==="outline")s+=`.btn,.pri{background:transparent!important;color:${k.accent}!important;border:2px solid ${k.accent}!important}`;
+ if(t.btn==="glass")s+=`.btn,.pri{background:${rgba(k.accent,.22)}!important;color:${k.text}!important;border:1px solid ${rgba(k.text,.25)}!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}`;
+ return s}
+
+const el=(id,tag)=>{let e=document.getElementById(id);if(!e){e=document.createElement(tag||"div");e.id=id;document.body.appendChild(e)}return e};
+const rm=id=>{const e=document.getElementById(id);if(e)e.remove()};
+const onHome=()=>V.p==="home"&&!V.ro&&!AUTH;
+
+function paint(){const t=activeT(),st=el("ctheme","style");
+ if(!t){st.textContent="";rm("tbg");rm("ttex");rm("tdraw");document.querySelectorAll(".titem").forEach(e=>e.remove());fontLink(null);return}
+ st.textContent=css(t);fontLink(t);el("tbg");el("ttex");items(t);strokes()}
+
+function items(t){const m=document.querySelector("main");if(!m)return;m.querySelectorAll(".titem").forEach(e=>e.remove());if(!onHome())return;m.style.position="relative";
+ t.items.forEach(it=>{const d=document.createElement("div");d.className="titem"+(it.back?" back":"")+(ED?" edit":"")+(ED&&SEL===it.id?" sel":"");d.dataset.tid=it.id;
+  d.style.cssText=`left:${it.x}%;top:${it.y}px;width:${it.w}%;transform:rotate(${it.rot}deg)`;
+  if(it.type==="btn"){const b=document.createElement("button");b.className="btn";b.textContent=it.label;if(!ED)b.dataset.a=it.act;d.appendChild(b)}
+  else{const src=imgs()[it.img];if(!okImg(src))return;const i=document.createElement("img");i.src=src;i.alt="";i.draggable=false;if(it.shadow)i.style.filter="drop-shadow(0 10px 14px rgba(0,0,0,.45))";d.appendChild(i)}
+  m.appendChild(d)})}
+
+/* drawing: points are stored as fractions of the page column so they fit every screen */
+const col_=()=>{const m=document.querySelector("main"),r=m?m.getBoundingClientRect():{left:0,width:innerWidth,top:0};return{l:r.left,w:r.width||1,t:r.top}};
+let raf=0;const strokes=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const t=activeT();if(!t||(!DRAW&&(!t.strokes.length||!onHome()))){rm("tdraw");return}
+ const c=el("tdraw","canvas"),dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ c.className=DRAW?"on":"";const g=c.getContext("2d"),m=col_();g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.lineCap=g.lineJoin="round";
+ t.strokes.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.w;g.beginPath();s.pts.forEach((p,i)=>{const x=m.l+p[0]*m.w,y=m.t+p[1]*m.w;i?g.lineTo(x,y):g.moveTo(x,y)});if(s.pts.length===1)g.lineTo(m.l+s.pts[0][0]*m.w+.1,m.t+s.pts[0][1]*m.w);g.stroke()})})};
+addEventListener("scroll",()=>{if(document.getElementById("tdraw"))strokes()},{passive:true});addEventListener("resize",strokes);
+
+/* ---------- editor ---------- */
+const opt=(list,cur,a)=>list.map(o=>`<button data-a="${a}" data-v="${o[0]}" class="${cur===o[0]?"on":""}">${o[1]}</button>`).join("");
+const range=(id,l,v,a,b,s)=>`<label class="tr"><span>${l}</span><input type="range" data-t="${id}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`;
+function body(){const t=ED;
+ if(TAB==="colors")return`<div class="tchips">${opt([["light","Start light"],["dark","Start dark"]],t.base,"tbase")}</div>${COLORS.map(c=>`<label class="tr"><span>${c[1]}</span><input type="color" data-t="c.${c[0]}" value="${t.colors[c[0]]}"></label>`).join("")}${range("alpha","Card see-through",t.alpha,.35,1,.05)}`;
+ if(TAB==="fonts")return ROLES.map(r=>`<label class="tr"><span>${r[1]}</span><select data-t="f.${r[0]}">${FONTS.map(f=>`<option ${t.fonts[r[0]]===f?"selected":""}>${f}</option>`).join("")}</select></label>`).join("");
+ if(TAB==="buttons")return`<div class="tchips">${opt(BTNS,t.btn,"tbtn")}</div><label class="tr"><span>Shadows</span><input type="checkbox" data-t="shadow" ${t.shadow?"checked":""}></label><p class="mut">Add your own button to Home:</p><label class="tr"><span>Label</span><input id="tblabel" placeholder="My button" maxlength="30"></label><label class="tr"><span>Opens</span><select id="tbact">${ACTS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join("")}</select></label><button class="btn" data-a="taddbtn">Add button</button>${selBox()}`;
+ if(TAB==="bg")return`<div class="tchips">${opt([["solid","One colour"],["gradient","Gradient"]],t.bgMode,"tmode")}</div><p class="mut">Texture</p><div class="tchips">${opt(TEXTURES,t.texture,"ttex")}</div>${range("tex","Texture strength",t.tex,.1,1,.05)}<label class="btn">${t.bgImg?"Change background photo":"Background photo"}<input class="vh" type="file" accept="image/*" id="tbgf"></label>${t.bgImg?`<button class="lnk" data-a="tbgx">Remove background photo</button>`:""}`;
+ if(TAB==="photos")return`<label class="btn">Add photos or stickers<input class="vh" type="file" accept="image/*" multiple id="tphf"></label><button class="lnk" data-a="tpaste">Paste a copied sticker</button><p class="mut">Drag to move. Tap one to resize, rotate or delete it.</p>${selBox()}`;
+ if(TAB==="draw")return`<label class="tr"><span>Pen colour</span><input type="color" data-t="pen" value="${PEN.c}"></label>${range("penw","Pen size",PEN.w,2,40,1)}<div class="tchips"><button data-a="tpen" class="${!ERASE?"on":""}">Draw</button><button data-a="terase" class="${ERASE?"on":""}">Eraser</button><button data-a="tundo">Undo</button><button data-a="tclear">Clear all</button></div><p class="mut">Draw anywhere above this panel.</p>`;
+ return`<label class="tr"><span>Theme name</span><input id="tname" value="${esc(t.name)}" placeholder="My theme" maxlength="30"></label><button class="btn" data-a="tsave">Save and use</button><button class="lnk" data-a="tcancel">Close without saving</button>`}
+function selBox(){const it=ED.items.find(i=>i.id===SEL);if(!it)return"";return`<div class="tsel"><b>Selected ${it.type==="btn"?"button":"photo"}</b>${range("i.w","Size",it.w,8,100,1)}${range("i.rot","Rotate",it.rot,-180,180,1)}${it.type==="img"?`<label class="tr"><span>Shadow</span><input type="checkbox" data-t="i.shadow" ${it.shadow?"checked":""}></label>`:""}<div class="tchips"><button data-a="tback">${it.back?"Bring to front":"Send behind"}</button><button data-a="tdup">Copy</button><button data-a="tdel">Delete</button></div></div>`}
+function panel(){if(!ED){rm("tp");document.documentElement.classList.remove("tediting");return}document.documentElement.classList.add("tediting");const p=el("tp"),min=p.classList.contains("min"),sc=p.querySelector(".tbody"),y=sc?sc.scrollTop:0;
+ p.innerHTML=`<div class="thead"><button data-a="tmin">${min?"Edit":"Preview"}</button><div class="ttabs">${opt([["colors","Colours"],["fonts","Fonts"],["buttons","Buttons"],["bg","Background"],["photos","Photos"],["draw","Draw"],["save","Save"]],TAB,"ttab")}</div></div><div class="tbody">${body()}</div>`;p.querySelector(".tbody").scrollTop=y}
+const refresh=full=>{paint();if(full)panel()};
+function edit(src){closeDr();closeRaw();ED=src?JSON.parse(JSON.stringify(src)):fresh(document.documentElement.dataset.theme==="dark"||matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+ TAB="colors";SEL=null;DRAW=false;V={p:"home",id:null,t:"eps",s:0};render();refresh(true)}
+function close(){ED=null;SEL=null;DRAW=false;panel();cleanup();applyTheme();render()}
+function cleanup(){const used=new Set();[...(S.themes||[]),...(ED?[ED]:[])].forEach(t=>{if(t.bgImg)used.add(t.bgImg);t.items.forEach(i=>i.img&&used.add(i.img))});for(const k in imgs())if(!used.has(k))delete S.timg[k]}
+
+async function shrink(file,max){const url=URL.createObjectURL(file);try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
+ const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+ const alpha=!/jpe?g|heic|heif/i.test(file.type);let d=c.toDataURL(alpha?"image/png":"image/jpeg",.86);if(alpha&&d.length>700000)d=c.toDataURL("image/webp",.86);return d}finally{URL.revokeObjectURL(url)}}
+const viewY=()=>Math.max(20,Math.round(-col_().t+innerHeight*.22));
+async function addFiles(files){let n=0;for(const f of files){if(!/^image\//.test(f.type))continue;try{const d=await shrink(f,900);if(!ED||!okImg(d))continue;const id=uidT("im_");imgs()[id]=d;const it={id:uidT("it_"),type:"img",img:id,x:20+(n%4)*12,y:viewY()+n*24,w:32,rot:0,shadow:true,back:false};ED.items.push(it);SEL=it.id;n++}catch(e){toast("Couldn’t read one picture")}}if(n)refresh(true)}
+
+/* ---------- save, export, import ---------- */
+function save_(){const name=($("#tname")&&$("#tname").value.trim())||"My theme";ED.name=name;ED.updatedAt=Date.now();S.themes=(S.themes||[]).filter(t=>t.id!==ED.id).concat(ED);S.theme="custom:"+ED.id;S.metaAt=Date.now();save();close();toast("Theme saved")}
+function exportT(t){const images={};[t.bgImg,...t.items.map(i=>i.img)].forEach(k=>{if(k&&imgs()[k])images[k]=imgs()[k]});
+ saveBlob((t.name||"theme").replace(/[^\w-]+/g,"_")+".rategraph-theme.json",new Blob([JSON.stringify({app:"RateGraph",type:"theme",theme:t,images})],{type:"application/json"}))}
+function clean(d){const x=d.theme||{},base=x.base==="dark"?"dark":"light",t=fresh(base),map={};
+ t.name=String(x.name||"Imported theme").slice(0,30);COLORS.forEach(c=>t.colors[c[0]]=hex((x.colors||{})[c[0]],t.colors[c[0]]));
+ ROLES.forEach(r=>{const f=(x.fonts||{})[r[0]];if(FONTS.includes(f))t.fonts[r[0]]=f});t.bgMode=x.bgMode==="gradient"?"gradient":"solid";if(TEXTURES.some(z=>z[0]===x.texture))t.texture=x.texture;t.tex=clamp(x.tex,.1,1,.5);t.alpha=clamp(x.alpha,.35,1,1);if(BTNS.some(z=>z[0]===x.btn))t.btn=x.btn;t.shadow=!!x.shadow;
+ const take=k=>{if(!k||!okImg((d.images||{})[k]))return null;if(!map[k]){map[k]=uidT("im_");imgs()[map[k]]=d.images[k]}return map[k]};t.bgImg=take(x.bgImg);
+ (Array.isArray(x.items)?x.items:[]).forEach(i=>{const o={id:uidT("it_"),x:clamp(i.x,-20,100,10),y:clamp(i.y,-100,1e6,100),w:clamp(i.w,8,100,30),rot:clamp(i.rot,-180,180,0),shadow:!!i.shadow,back:!!i.back};
+  if(i.type==="btn"){if(!ACTS.some(a=>a[0]===i.act))return;t.items.push({...o,type:"btn",act:i.act,label:String(i.label||"Button").slice(0,30)})}else{const img=take(i.img);if(img)t.items.push({...o,type:"img",img})}});
+ (Array.isArray(x.strokes)?x.strokes:[]).slice(0,4000).forEach(s=>{const pts=(Array.isArray(s.pts)?s.pts:[]).slice(0,3000).filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[+p[0],+p[1]]);if(pts.length)t.strokes.push({c:hex(s.c,"#000000"),w:clamp(s.w,1,60,6),pts})});
+ t.updatedAt=Date.now();return t}
+function tryImport(text){let d;try{d=JSON.parse(text)}catch(e){return false}if(!d||d.app!=="RateGraph"||d.type!=="theme")return false;const t=clean(d);S.themes=(S.themes||[]).concat(t);S.theme="custom:"+t.id;S.metaAt=Date.now();save();applyTheme();toast("Theme “"+t.name+"” imported");return true}
+
+/* ---------- theme picker ---------- */
+function list(){const cur=String(S.theme),ok=v=>cur===v?`<span class="or">${ic("ok")}</span>`:"";
+ const built=[["pear","Pear","Glass style. Follows your device’s light or dark mode"],["light","Light","Clean and bright"],["dark","Dark","Deep and calm"]];
+ const mine=S.themes||[],sel=cur.startsWith("custom:")?cur:"pear";
+ return mh("Theme","",tb("xr","Done","b"))+`<div class="grp">${built.map(b=>`<button class="lr" data-a="th" data-v="${b[0]}"><span class="sp"><b>${b[1]}</b><span class="mut" style="display:block">${b[2]}</span></span>${ok(b[0])||(b[0]==="pear"&&!["light","dark"].includes(cur)&&!cur.startsWith("custom:")?ok(cur):"")}</button>`).join("")}</div>
+<div class="sec">Custom themes</div>${mine.length?`<div class="grp">${mine.map(t=>`<div class="lr"><button class="sp" data-a="th" data-v="custom:${esc(t.id)}" style="background:none;text-align:left;padding:0"><b>${esc(t.name)}</b><span style="display:flex;gap:3px;margin-top:5px">${["bg","card","text","accent"].map(k=>`<i style="width:18px;height:10px;border-radius:3px;border:1px solid var(--sep);background:${hex(t.colors[k],"#888888")}"></i>`).join("")}</span></button>${ok("custom:"+t.id)}<button class="tb" data-a="tedit" data-id="${esc(t.id)}">Edit</button><button class="tb" data-a="texp" data-id="${esc(t.id)}">Export</button><button class="ib" data-a="trm" data-id="${esc(t.id)}">${ic("x")}</button></div>`).join("")}</div>`:""}
+<button class="btn" data-a="tnew">Create custom theme</button><div class="grp"><label class="lr"><span class="sp">Import theme file</span>${ic("chev")}<input class="vh" type="file" accept=".json,application/json" id="timpf"></label></div>
+<div class="grp"><label class="lr"><span class="sp">Reduce effects<span class="mut" style="display:block">Turns off blur and animation if the app feels slow</span></span><input type="checkbox" id="lite" ${S.lite?"checked":""}></label></div>`}
+
+const byId=id=>(S.themes||[]).find(t=>t.id===id);
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v,id=b.dataset.id;
+ if(a==="tnew")return edit(null);if(a==="tedit")return edit(byId(id));if(a==="texp"){const t=byId(id);if(t)exportT(t);return}
+ if(a==="trm"){if(b.dataset.sure!=="1"){b.dataset.sure="1";toast("Tap again to delete this theme");return}S.themes=(S.themes||[]).filter(t=>t.id!==id);tomb(id);if(S.theme==="custom:"+id)S.theme="pear";cleanup();save();applyTheme();render();$("#sh").innerHTML=list();return}
+ if(!ED||!/^t/.test(a))return;const it=ED.items.find(i=>i.id===SEL);
+ if(a==="ttab"){TAB=v;DRAW=v==="draw";strokes();panel()}else if(a==="tmin"){el("tp").classList.toggle("min");DRAW=false;if(!el("tp").classList.contains("min"))DRAW=TAB==="draw";strokes();panel()}
+ else if(a==="tbase"){ED.base=v;ED.colors={...BASE[v]};refresh(true)}else if(a==="tbtn"){ED.btn=v;refresh(true)}else if(a==="tmode"){ED.bgMode=v;refresh(true)}else if(a==="ttex"){ED.texture=v;refresh(true)}
+ else if(a==="tbgx"){ED.bgImg=null;refresh(true)}else if(a==="tpen"){ERASE=false;panel()}else if(a==="terase"){ERASE=true;panel()}else if(a==="tundo"){ED.strokes.pop();strokes()}else if(a==="tclear"){ED.strokes=[];strokes()}
+ else if(a==="taddbtn"){const n={id:uidT("it_"),type:"btn",label:$("#tblabel").value.trim()||"My button",act:$("#tbact").value,x:30,y:viewY(),w:40,rot:0,shadow:false,back:false};ED.items.push(n);SEL=n.id;refresh(true)}
+ else if(a==="tdel"&&it){ED.items=ED.items.filter(i=>i!==it);SEL=null;refresh(true)}else if(a==="tdup"&&it){const n={...it,id:uidT("it_"),x:Math.min(80,it.x+8),y:it.y+30};ED.items.push(n);SEL=n.id;refresh(true)}else if(a==="tback"&&it){it.back=!it.back;refresh(true)}
+ else if(a==="tpaste"){try{const L=await navigator.clipboard.read(),f=[];for(const c of L){const ty=c.types.find(x=>x.startsWith("image/"));if(ty)f.push(new File([await c.getType(ty)],"sticker",{type:ty}))}if(f.length)addFiles(f);else toast("Copy a sticker or picture first")}catch(x){toast("Your browser blocked pasting. Use Add photos instead.")}}
+ else if(a==="tsave")save_();else if(a==="tcancel")close()});
+addEventListener("paste",e=>{if(!ED)return;const f=[...(e.clipboardData&&e.clipboardData.files)||[]];if(f.length){e.preventDefault();addFiles(f)}});
+document.addEventListener("input",e=>{const t=e.target,k=t&&t.dataset&&t.dataset.t;if(!ED||!k)return;const val=t.type==="checkbox"?t.checked:t.type==="range"?+t.value:t.value,[g,n]=k.split("."),it=ED.items.find(i=>i.id===SEL);
+ if(g==="c")ED.colors[n]=hex(val,ED.colors[n]);else if(g==="f")ED.fonts[n]=val;else if(g==="i"){if(it)it[n]=val}else if(g==="pen")PEN.c=val;else if(g==="penw"){PEN.w=val;return}else ED[g]=val;paint()});
+document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.files||!t.files.length)return;
+ if(t.id==="tphf")await addFiles([...t.files]);else if(t.id==="tbgf"&&ED){try{const d=await shrink(t.files[0],1600);if(okImg(d)){const id=uidT("im_");imgs()[id]=d;ED.bgImg=id;refresh(true)}}catch(x){toast("Couldn’t read that picture")}}
+ else if(t.id==="timpf"){if(!tryImport(await t.files[0].text()))toast("That isn’t a RateGraph theme file");else{render();if($("#sh"))$("#sh").innerHTML=list()}}t.value=""});
+
+/* dragging and drawing */
+let drag=null,line=null;
+document.addEventListener("pointerdown",e=>{if(!ED)return;const t=e.target;
+ if(DRAW&&t.id==="tdraw"){e.preventDefault();const m=col_(),p=[(e.clientX-m.l)/m.w,(e.clientY-m.t)/m.w];
+  if(ERASE){line={erase:true};eraseAt(p,m.w)}else{line={c:PEN.c,w:PEN.w,pts:[p]};ED.strokes.push(line);strokes()}t.setPointerCapture&&t.setPointerCapture(e.pointerId);return}
+ const d=t.closest&&t.closest(".titem");if(!d)return;e.preventDefault();e.stopPropagation();const it=ED.items.find(i=>i.id===d.dataset.tid);if(!it)return;drag={it,d,x:e.clientX,y:e.clientY,ix:it.x,iy:it.y,moved:false}},true);
+const eraseAt=(p,w)=>{const r=(PEN.w+8)/w;ED.strokes=ED.strokes.filter(s=>!s.pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<r));strokes()};
+document.addEventListener("pointermove",e=>{if(line){const m=col_(),p=[(e.clientX-m.l)/m.w,(e.clientY-m.t)/m.w];if(line.erase)eraseAt(p,m.w);else{line.pts.push([+p[0].toFixed(4),+p[1].toFixed(4)]);strokes()}return}
+ if(!drag)return;const w=col_().w,dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>3)drag.moved=true;drag.it.x=clamp(drag.ix+dx/w*100,-20,100,drag.ix);drag.it.y=clamp(drag.iy+dy,-100,1e6,drag.iy);drag.d.style.left=drag.it.x+"%";drag.d.style.top=drag.it.y+"px"},true);
+const up=()=>{line=null;if(!drag)return;const id=drag.it.id;drag=null;SEL=id;if(TAB!=="buttons")TAB="photos";el("tp").classList.remove("min");DRAW=false;refresh(true)};
+document.addEventListener("pointerup",up,true);document.addEventListener("pointercancel",up,true);
+
+/* repaint the theme whenever the page is redrawn */
+const _r=render;render=function(){const x=_r.apply(this,arguments);try{paint()}catch(e){console.warn("theme",e)}return x};
+const _a=applyTheme;applyTheme=function(){const x=_a.apply(this,arguments);try{paint()}catch(e){console.warn("theme",e)}return x};
+window.RGT={paint,list,tryImport,editing:()=>!!ED,abort:()=>{if(ED)close()},base:v=>{const t=ED||(String(v).startsWith("custom:")?(S.themes||[]).find(x=>x.id===v.slice(7)):null);return t?t.base:v==="light"||v==="dark"?v:"pear"}};
+})();
+
+</script>
+</body></html>

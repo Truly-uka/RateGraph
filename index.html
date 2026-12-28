@@ -221,6 +221,24 @@ html[data-theme=pear].lite .sh,html[data-theme=pear].lite .dr>div{background-col
 .tsel{border-top:1px solid var(--sep);margin-top:8px;padding-top:6px}#tp .btn{display:block;text-align:center;margin:8px 0;padding:11px}#tp .lnk{display:block;margin:6px auto}
 #tp input[type=range]{-webkit-appearance:auto;appearance:auto;background:none;accent-color:var(--ac);height:auto;border:0}#tp input[type=checkbox]{accent-color:var(--ac)}.tbody{border-top:1px solid var(--sep);margin-top:8px}
 
+/* 1.2.4 */
+#tp input[type=range],.sh input[type=range][data-ch]{-webkit-appearance:none;appearance:none;background:none;height:34px;accent-color:var(--ac)}
+#tp input[type=range]::-webkit-slider-runnable-track,.sh input[data-ch]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--card2,#8884)!important}
+#tp input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--card2,#8884)}
+#tp input[type=range]::-webkit-slider-thumb,.sh input[data-ch]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ac)!important;border:3px solid #fff;margin-top:-9px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#tp.min{left:0;right:0;transform:none;width:max-content;margin:0 auto;background:none!important;border:0;box-shadow:none;padding:0;border-radius:0}
+.tpill{font-weight:700;background:var(--ac);color:var(--onac);padding:10px 18px;border-radius:99px;line-height:1.2;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.thead>.sp{flex:1}.thead>.tundo{background:var(--card2);color:var(--tx);width:38px;height:38px;border-radius:50%;padding:0;font-size:18px}.thead>.tundo:disabled{opacity:.35}
+.ttabs{margin-top:8px}.tfonts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.tfonts button{padding:12px 8px;border-radius:16px;background:var(--card2);color:var(--tx);border:2px solid transparent}.tfonts button.on{border-color:var(--ac)}.tfonts b{display:block;font-size:20px;line-height:1.5;white-space:nowrap;overflow:hidden}.tfonts small{color:var(--mut)}
+.trow{width:100%;background:none;color:inherit}.trow b{font-size:16px}
+.thandle{position:absolute;right:-16px;bottom:-16px;width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--onac);display:flex;align-items:center;justify-content:center;font-size:17px;border:2px solid #fff;touch-action:none;cursor:nwse-resize}
+.titem.edit,.titem.edit img{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.titem.edit img{pointer-events:none}
+.tpicking main,.tpicking .nb,.tpicking .nav{cursor:pointer}.tpicking .nav{display:flex;bottom:auto;top:56px}
+.bfil{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}.bfil button{flex:0 0 auto;padding:7px 12px;border-radius:99px;font-size:13px;background:var(--card);color:var(--tx);border:1px solid var(--sep)}.bfil button.on{background:var(--tx);color:var(--bg)}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0;text-align:center}.calg small{color:var(--mut);padding:4px 0}.calg button{aspect-ratio:1/1;border-radius:50%;background:none;color:var(--tx);font-size:15px}.calg button.now{box-shadow:inset 0 0 0 1.5px var(--ac)}.calg button.on{background:var(--ac);color:var(--onac);font-weight:700}.cal .row button:not(.btn){min-width:36px}
+#tp.min{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.calg{grid-template-columns:repeat(7,minmax(0,1fr))}.calg button,.cal .calg button:not(.btn){min-width:0;width:100%;padding:0;margin:0;height:auto}
+
 </style></head><body>
 <main></main>
 <div class="ov" id="ov" hidden><div class="sh" id="sh"></div></div>
@@ -234,14 +252,15 @@ html[data-theme=pear].lite .sh,html[data-theme=pear].lite .dr>div{background-col
    SAVING: everything autosaves on the device (IndexedDB, schema-versioned). Settings > Data & storage has Data backup (small JSON of all graphs + account for cross-device) and full backup.
    ONLINE (optional): sign-in, the Community page and shared pictures use the claude.ai runtime (window.claude). On your own host that object does not exist, so the app runs fully local.
    To connect your own server, replace the functions in the ONLINE ADAPTER section near the end: boot, sync, loadCom, register, upl, saveBlob. */
-const APP={name:"RateGraph",version:"1.2.3",build:"2026.12.27"};
+const APP={name:"RateGraph",version:"1.2.4",build:"2026.12.28"};
 const SEEN_KEY="rg.seenVer";
 /* RELEASING: change APP.version + APP.build below and rewrite this list. The popup shows once per version. */
 const WHATSNEW=[
-  "New Dark theme next to Pear and Light.",
-  "Make your own theme: colours, fonts, buttons, backgrounds and textures.",
-  "Add photos and stickers to your Home page, and draw on the background.",
-  "Save themes with a name, then export or import them as files."
+  "Theme editor: try your theme in the whole app, tap things to make them liquid glass, undo, resize with your fingers.",
+  "Friends: send your library link and see each other’s charts.",
+  "Browse has popular lists, sorting and genres, and finds anime and manga better.",
+  "New manga features and chapter ratings, a simple rating switch and a nicer calendar.",
+  "Fixed looks bugs and script bugs."
 ];
 
 
@@ -249,7 +268,7 @@ const WHATSNEW=[
 
 
 /* Contact details shown in the Terms of Service and Privacy Policy. Edit here if they change. */
-const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 27, 2026",v:"2026-12-27"};
+const LEGAL={operator:"Luka Velic",email:"lukavelic2303@gmail.com",updated:"December 28, 2026",v:"2026-12-28"};
 
 
 
@@ -378,8 +397,8 @@ const cover=c=>{if(c.poster)return `background-image:url(${hiRes(c.poster)})`;co
 
 
 function strTab(c){const L=esc((c.sl||"").toLowerCase());const _ps=(S.bps||[]).find(p=>JSON.stringify(p.bk)===JSON.stringify(c.bks));
-return `${["album","song"].includes(c.kind)?lkCard(c,"ar"):""}${c.kind==="song"?lkCard(c,"al"):""}<div class="card"><b>Franchise</b><button class="lr" data-a="frm" style="margin-top:8px"><span class="sp">${frName(c)}</span>${ic("chev")}</button></div><div class="card"><b>Rating buckets</b><button class="lr" data-a="bpk" style="margin-top:8px"><span class="sp">${c.bks?(_ps?esc(_ps.name):"Custom"):"Default (your buckets)"}</span>${ic("chev")}</button></div><div class="card"><b>Labels</b><label class="mut">Season label</label><input data-f="sl" value="${esc(c.sl)}"><label class="mut">Episode label</label><input data-f="el" value="${esc(c.el)}"></div>
-<div class="card"><b>${esc(c.sl)}s</b><div style="height:10px"></div>${c.seasons.map((s,i)=>`<div class="row"><input class="sp" data-f="sname" data-i="${i}" value="${esc(s.name)}" placeholder="${esc(c.sl)} ${i+1}"><button data-a="mn" data-i="${i}">−</button><input data-f="cnt" data-i="${i}" type="number" min="0" max="500" value="${s.eps.length}" style="width:68px;text-align:center"><button data-a="pl" data-i="${i}">+</button><button data-a="rm" data-i="${i}">${CF===i?"Sure?":"✕"}</button></div><label class="lr fl" style="padding:2px 0"><span>${c.kind==="game"?"Played on":"Watched on"}</span><input type="date" data-f="sdate" data-i="${i}" value="${esc(s.w||"")}"></label><div class="mut" style="margin:4px 0 14px">${s.eps.filter(e=>e.r!=null).length} of ${s.eps.length} rated</div>`).join("")}<button data-a="add" style="width:100%">Add ${L}</button></div>
+return `${["album","song"].includes(c.kind)?lkCard(c,"ar"):""}${c.kind==="song"?lkCard(c,"al"):""}${CRIT[c.kind]?`<div class="card"><label class="lr" style="padding:0"><span class="sp"><b>Advanced rating</b><span class="mut" style="display:block">${c.simple?"Off: one score from 0.0 to 10":"On: rate each feature"}</span></span><input type="checkbox" data-adv="1" ${c.simple?"":"checked"}></label></div>`:""}${c.kind==="manga"?chapCard(c):""}<div class="card"><b>Franchise</b><button class="lr" data-a="frm" style="margin-top:8px"><span class="sp">${frName(c)}</span>${ic("chev")}</button></div><div class="card"><b>Rating buckets</b><button class="lr" data-a="bpk" style="margin-top:8px"><span class="sp">${c.bks?(_ps?esc(_ps.name):"Custom"):"Default (your buckets)"}</span>${ic("chev")}</button></div><div class="card"><b>Labels</b><label class="mut">Season label</label><input data-f="sl" value="${esc(c.sl)}"><label class="mut">Episode label</label><input data-f="el" value="${esc(c.el)}"></div>
+<div class="card"><b>${esc(c.sl)}s</b><div style="height:10px"></div>${c.seasons.map((s,i)=>`<div class="row"><input class="sp" data-f="sname" data-i="${i}" value="${esc(s.name)}" placeholder="${esc(c.sl)} ${i+1}"><button data-a="mn" data-i="${i}">−</button><input data-f="cnt" data-i="${i}" type="number" min="0" max="500" value="${s.eps.length}" style="width:68px;text-align:center"><button data-a="pl" data-i="${i}">+</button><button data-a="rm" data-i="${i}">${CF===i?"Sure?":"✕"}</button></div><label class="lr fl" style="padding:2px 0"><span>${c.kind==="game"?"Played on":"Watched on"}</span><button class="tb" data-a="dp" data-i="${i}">${s.w?fmtD(s.w):"Pick a date"}</button></label><div class="mut" style="margin:4px 0 14px">${s.eps.filter(e=>e.r!=null).length} of ${s.eps.length} rated</div>`).join("")}<button data-a="add" style="width:100%">Add ${L}</button></div>
 <p class="mut">Removing a ${L} or lowering its count also removes those ratings.</p>`}
 
 
@@ -926,7 +945,7 @@ const closeRaw=()=>{$("#ov").hidden=true};
 
 
 
-function persist(){S.v=3;S.savedAt=Date.now();DIRTY=true;SV.s="saving";clearTimeout(PT);PT=setTimeout(flush,700)}
+function persist(){if(window.RGPREVIEW)return;S.v=3;S.savedAt=Date.now();DIRTY=true;SV.s="saving";clearTimeout(PT);PT=setTimeout(flush,700)}
 
 
 
@@ -944,8 +963,8 @@ addEventListener("pagehide",flush);
 
 
 /* ===== LEGAL ===== */
-const TERMS=()=>[["1. Agreement", "By creating a profile or using RateGraph (the App) you agree to these Terms and to the Privacy Policy. If you do not agree, do not use the App."], ["2. What the App does", "RateGraph lets you rate series, anime, films, games, books, manga, albums, songs and artists, organise them into charts, make characters and franchises, search public sources for titles, and, if you choose, share your charts with friends. Nothing is streamed or sold."], ["3. Age", "You must be at least 13 years old."], ["4. Account", "You sign in with your Google account and choose a nickname and a permanent username. Give accurate information, do not impersonate anyone and keep your Google account and devices secure."], ["5. Your content", "What you add stays yours. You are responsible for it, including pictures you upload, and you must have the right to use it. Do not add content that is illegal, hateful, sexually exploitative, harassing or that infringes someone’s rights."], ["6. Storage and sync", "Your data is kept on your device and in your own Google Drive. Google access lasts about an hour, so you may be asked to reconnect before changes sync. Keep your own backups (Settings, Backup & sync)."], ["7. Friends and sharing", "Sharing is off until you turn on your friend link. While it is on, anyone who has the link can see your nickname, username, photo and charts, including ratings, but not your private entry notes or watch dates. You choose whether friends may copy your charts. You can stop sharing at any time; copies or screenshots others already made cannot be taken back."], ["8. Search results and other sources", "Browse shows information and pictures from TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList, and sign-in and storage use Google. They have their own terms. Titles, descriptions and pictures belong to their owners and the App is not affiliated with or endorsed by them or by Series Graph."], ["9. Acceptable use", "Do not attack, overload, scrape or misuse the App or the services it uses."], ["10. Availability", "The App is free and provided as is, without warranties. Features may change or stop, and data could be lost. To the extent the law allows, the developer is not liable for indirect damages or lost data."], ["11. Ending", "You can stop using the App at any time and delete your account in Account settings, which deletes your RateGraph data in your Google Drive and on that device."], ["12. Changes", "These Terms may be updated. You will be asked to agree again when the changes matter."], ["13. Contact", "Luka Velic (individual developer), lukavelic2303@gmail.com."]];
-const PRIV=()=>[["1. Summary", "RateGraph has no server or database of its own. Your data stays on your device and in your own Google Drive. No ads, no tracking, and we do not sell data."], ["2. Google sign-in and Drive", "When you sign in, the App asks Google for your name, email address and permission to use a hidden app-data folder in your Drive (drive.appdata). It saves your charts, ratings, notes, dates, pictures, characters, franchises, friends list, custom themes (with the photos you add to them), nickname, username, photo and settings there. It cannot see your other Drive files. This happens in your browser; the developer receives no copy. Use of information from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements."], ["3. Friend link (optional)", "If you turn on your friend link, the App also asks for permission to manage the files it creates (drive.file) and creates one file in your Drive that anyone with the link can read. It holds your nickname, username, photo and charts with ratings and descriptions. It does not hold your email, private entry notes or watch dates. Turning sharing off deletes that file. Friends’ shared charts you view are saved on your device."], ["4. Browse search", "Your search words go straight from your browser to TVmaze or TMDB, Apple, Open Library and Jikan/MyAnimeList, and pictures load from their servers, so they can see your IP address. If a custom theme uses a special font, it loads from Google Fonts. Your account and ratings are not sent to them."], ["5. On your device", "Your data, friends’ shared charts and a temporary Google access token (about one hour) are kept in your browser’s storage. The App never sees your Google password."], ["6. Who else is involved", "Google (sign-in and storage) and GitHub Pages (hosting, which may log visits) process data under their own policies. We may disclose information if the law requires it."], ["7. Deleting your data", "Delete your account in Account settings to remove your RateGraph data from your Drive and that device, and turn off your friend link first. You can also revoke access and delete app data at myaccount.google.com/permissions."], ["8. Your rights", "Depending on where you live (for example under the GDPR or CCPA) you may access, correct, delete, export or object to the use of your data: use the App’s edit and backup tools or contact us."], ["9. Children", "The App is not for children under 13."], ["10. Changes and contact", "We may update this policy and will ask you to review it when changes matter. Luka Velic, lukavelic2303@gmail.com."]];
+const TERMS=()=>[["1. Agreement", "By creating a profile or using RateGraph (the App) you agree to these Terms and to the Privacy Policy. If you do not agree, do not use the App."], ["2. What the App does", "RateGraph lets you rate series, anime, films, games, books, manga, albums, songs and artists, organise them into charts, make characters and franchises, search public sources for titles, and, if you choose, share your charts with friends. Nothing is streamed or sold."], ["3. Age", "You must be at least 13 years old."], ["4. Account", "You sign in with your Google account and choose a nickname and a permanent username. Give accurate information, do not impersonate anyone and keep your Google account and devices secure."], ["5. Your content", "What you add stays yours. You are responsible for it, including pictures you upload, and you must have the right to use it. Do not add content that is illegal, hateful, sexually exploitative, harassing or that infringes someone’s rights."], ["6. Storage and sync", "Your data is kept on your device and in your own Google Drive. Google access lasts about an hour, so you may be asked to reconnect before changes sync. Keep your own backups (Settings, Backup & sync)."], ["7. Friends and sharing", "Sharing is off until you turn on your friend link. While it is on, anyone who has the link can see your nickname, username, photo and charts, including ratings, but not your private entry notes or watch dates. You choose whether friends may copy your charts. You can stop sharing at any time; copies or screenshots others already made cannot be taken back."], ["8. Search results and other sources", "Browse shows information and pictures from TVmaze or TMDB, Apple, Open Library, AniList and Jikan/MyAnimeList, and sign-in and storage use Google. They have their own terms. Titles, descriptions and pictures belong to their owners and the App is not affiliated with or endorsed by them or by Series Graph."], ["9. Acceptable use", "Do not attack, overload, scrape or misuse the App or the services it uses."], ["10. Availability", "The App is free and provided as is, without warranties. Features may change or stop, and data could be lost. To the extent the law allows, the developer is not liable for indirect damages or lost data."], ["11. Ending", "You can stop using the App at any time and delete your account in Account settings, which deletes your RateGraph data in your Google Drive and on that device."], ["12. Changes", "These Terms may be updated. You will be asked to agree again when the changes matter."], ["13. Contact", "Luka Velic (individual developer), lukavelic2303@gmail.com."]];
+const PRIV=()=>[["1. Summary", "RateGraph has no server or database of its own. Your data stays on your device and in your own Google Drive. No ads, no tracking, and we do not sell data."], ["2. Google sign-in and Drive", "When you sign in, the App asks Google for your name, email address and permission to use a hidden app-data folder in your Drive (drive.appdata). It saves your charts, ratings, notes, dates, pictures, characters, franchises, friends list, custom themes (with the photos you add to them), nickname, username, photo and settings there. It cannot see your other Drive files. This happens in your browser; the developer receives no copy. Use of information from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements."], ["3. Friend link (optional)", "You can also send a library link: it contains your charts inside the link itself, so anyone who has it can read them. If you turn on your live friend link, the App also asks for permission to manage the files it creates (drive.file) and creates one file in your Drive that anyone with the link can read. It holds your nickname, username, photo and charts with ratings and descriptions. It does not hold your email, private entry notes or watch dates. Turning sharing off deletes that file. Friends’ shared charts you view are saved on your device."], ["4. Browse search", "Your search words go straight from your browser to TVmaze or TMDB, Apple, Open Library, AniList and Jikan/MyAnimeList, and pictures load from their servers, so they can see your IP address. If a custom theme uses a special font, it loads from Google Fonts. Your account and ratings are not sent to them."], ["5. On your device", "Your data, friends’ shared charts and a temporary Google access token (about one hour) are kept in your browser’s storage. The App never sees your Google password."], ["6. Who else is involved", "Google (sign-in and storage) and GitHub Pages (hosting, which may log visits) process data under their own policies. We may disclose information if the law requires it."], ["7. Deleting your data", "Delete your account in Account settings to remove your RateGraph data from your Drive and that device, and turn off your friend link first. You can also revoke access and delete app data at myaccount.google.com/permissions."], ["8. Your rights", "Depending on where you live (for example under the GDPR or CCPA) you may access, correct, delete, export or object to the use of your data: use the App’s edit and backup tools or contact us."], ["9. Children", "The App is not for children under 13."], ["10. Changes and contact", "We may update this policy and will ask you to review it when changes matter. Luka Velic, lukavelic2303@gmail.com."]];
 const legalSheet=w=>mh(w==="t"?"Terms of Service":"Privacy Policy","",tb("xr","Done","b"))+`<div class="legal"><p class="mut">Last updated ${LEGAL.updated}</p>${(w==="t"?TERMS():PRIV()).map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join("")}</div>`;
 
 
@@ -1093,7 +1112,7 @@ const CRIT={film:[["s","Story","Story"],["v","Visuals & sound","Visuals"],["e","
 game:[["b","Beginning","Begin"],["m","Middle","Mid"],["l","Late game","Late"],["e","Ending","End"],["y","Gameplay","Play",1],["s","Story","Story",1],["g","Graphics","Graphics",1],["u","Sound","Sound",1],["a","Art style","Art",1],["n","Animations","Anim",1],["w","World","World",1],["c","Characters","Chars",1],["q","Main quests","Main Q",1],["z","Side quests","Side Q",1],["f","Fun","Fun",1],["x","Bugs (10 = none)","Bugs",1]]};
 let DET=false;
 const critVis=(c,sc)=>{const cr=critOf(c)||[];const more=DET||cr.some(x=>x[3]&&sc&&sc[x[0]]!=null);return cr.filter(x=>!x[3]||more)};
-const critOf=c=>CRIT[c.kind]||null;
+const critOf=c=>c&&!c.simple?CRIT[c.kind]||null:null;
 
 
 
@@ -1456,8 +1475,8 @@ document.addEventListener("change",async ev=>{const t=ev.target;if(t&&t.id==="ci
 
 /* ===== v1.2.1: Browse (web search), anime and manga ===== */
 function serial(k){return !k||k==="series"||k==="anime"}
-CRIT.manga=[["a","Starting","Start"],["i","Introduction","Intro"],["p","Pacing","Pacing"],["e","Ending","End"],["f","Fun to read","Fun"],["s","Story","Story",1],["c","Characters","Chars",1],["q","Art","Art",1],["w","Writing style","Writing",1],["d","World-building","World",1],["t","Plot twists","Twists",1],["m","Emotional impact","Impact",1],["g","Originality","Original",1],["r","Rereadability","Reread",1]];
-DEFN.manga=Object.assign({},DEFN.book,{q:"How good the drawing is: characters, backgrounds, panel flow and action."});
+CRIT.manga=[["n","Story / Narrative","Story"],["a","Artwork / Illustrations","Art"],["h","Character Development","Characters"],["w","World-Building","World"],["k","Consistency","Consist"],["d","Dialogue / Writing","Writing"],["l","Panel Composition","Panels"],["m","Emotional Impact","Emotion"],["o","Originality","Original"],["g","Pacing","Pacing"]];
+DEFN.manga={n:"How good the story is and how well it is told.",a:"How good the drawing and illustrations are.",h:"How the characters grow and change.",w:"How rich and believable the world is.",k:"How steady the quality stays from start to end.",d:"How natural and well written the dialogue and narration are.",l:"How well panels and pages are laid out and guide your eye.",m:"How strongly it makes you feel.",o:"How fresh and distinctive it is.",g:"How well the speed of the story is handled."};
 ELN.manga="Volume";
 const BCATS=[["all","All"],["films","Films"],["series","Series"],["anime","Anime"],["manga","Manga"],["books","Books"],["artists","Artists"],["albums","Albums"],["songs","Songs"]];
 let BQ="",BCAT="all",BRES=null,BSEQ=0,BTM=0,BSEL=null;
@@ -1474,36 +1493,50 @@ const art=u=>safeImg(String(u||"").replace("100x100","600x600"));
 const tmdb=(path,q)=>getJ(`https://api.themoviedb.org/3/${path}?api_key=${encodeURIComponent(tmdbKey())}${q?"&query="+encodeURIComponent(q):""}`);
 const tmImg=p=>p?safeImg("https://image.tmdb.org/t/p/w780"+p):"";
 const jikan=(type,q,n)=>getJ(`https://api.jikan.moe/v4/${type}?q=${encodeURIComponent(q)}&limit=${n}&sfw=true`).then(d=>d.data||[]);
+const GENRES=["Action","Adventure","Comedy","Drama","Fantasy","Horror","Mystery","Psychological","Romance","Sci-Fi","Slice of Life","Sports","Supernatural","Thriller"];
+let BSORT="best",BGEN="";
+async function ani(type,q,n){const query=`query($t:MediaType,$q:String,$n:Int,$g:String,$s:[MediaSort]){Page(perPage:$n){media(type:$t,search:$q,genre:$g,sort:$s,isAdult:false){id title{english romaji}coverImage{extraLarge large}episodes chapters volumes format seasonYear startDate{year}description(asHtml:false)genres popularity averageScore}}}`;
+ const v={t:type,n:Math.min(n,30),s:q?["SEARCH_MATCH"]:["TRENDING_DESC"]};if(q)v.q=q;if(BGEN)v.g=BGEN;
+ const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);try{const r=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,variables:v}),signal:c.signal});if(!r.ok)throw Error("anilist "+r.status);const d=await r.json();
+ return d.data.Page.media.map(m=>{const y=m.seasonYear||(m.startDate&&m.startDate.year)||0,kind=type==="ANIME"?"anime":"manga";return{kind,src:(kind==="anime"?"ala:":"alm:")+m.id,t:m.title.english||m.title.romaji,alt:m.title.romaji,s:join(y||"",m.episodes?m.episodes+" episodes":"",m.volumes?m.volumes+" volumes":"",m.chapters?m.chapters+" chapters":""),img:safeImg(m.coverImage&&(m.coverImage.extraLarge||m.coverImage.large)),d:m.description,tags:m.genres||[],eps:m.episodes,chs:m.chapters,pop:m.popularity||0,yr:y,sc:(m.averageScore||0)/10}})}finally{clearTimeout(tm)}}
+/* what to show before anything is typed */
+const POP={anime:n=>ani("ANIME","",n),manga:n=>ani("MANGA","",n),
+ series:async n=>(await getJ("https://api.tvmaze.com/shows?page=0")).sort((a,b)=>(b.weight||0)-(a.weight||0)||((b.rating&&b.rating.average)||0)-((a.rating&&a.rating.average)||0)).slice(0,n).map(m=>({kind:"series",src:"tvm:"+m.id,t:m.name,s:join(yr(m.premiered),m.status),img:safeImg(m.image&&(m.image.original||m.image.medium||"").replace(/^http:/,"https:")),d:plain(m.summary),tags:m.genres||[]})),
+ books:async n=>((await getJ("https://openlibrary.org/trending/weekly.json?limit="+n)).works||[]).map(m=>({kind:"book",src:"ol:"+m.key,t:m.title,s:join((m.author_name||[]).slice(0,2).join(", "),m.first_publish_year),img:m.cover_i?safeImg(`https://covers.openlibrary.org/b/id/${m.cover_i}-L.jpg`):"",d:"",tags:[]})),
+ films:async n=>{if(!tmdbKey())return[];return(await tmdb("movie/popular")).results.slice(0,n).map(m=>({kind:"film",src:"tmdbm:"+m.id,t:m.title,s:yr(m.release_date),img:tmImg(m.poster_path),d:m.overview,tags:[]}))}};
 const PROV={
  films:async(q,n)=>tmdbKey()?(await tmdb("search/movie",q)).results.slice(0,n).map(m=>({kind:"film",src:"tmdbm:"+m.id,t:m.title,s:yr(m.release_date),img:tmImg(m.poster_path),d:m.overview,tags:[]})):(await itunes(q,"movie",n)).map(m=>({kind:"film",src:"itm:"+m.trackId,t:m.trackName,s:join(yr(m.releaseDate),m.artistName),img:art(m.artworkUrl100),d:m.longDescription||m.shortDescription,tags:[m.primaryGenreName]})),
- series:async(q,n)=>tmdbKey()?(await tmdb("search/tv",q)).results.slice(0,n).map(m=>({kind:"series",src:"tmdbt:"+m.id,t:m.name,s:yr(m.first_air_date),img:tmImg(m.poster_path),d:m.overview,tags:[]})):(await getJ("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q))).slice(0,n).map(x=>x.show).map(m=>({kind:"series",src:"tvm:"+m.id,t:m.name,s:join(yr(m.premiered),m.status),img:safeImg(m.image&&(m.image.original||m.image.medium||"").replace(/^http:/,"https:")),d:plain(m.summary),tags:m.genres||[]})),
- anime:async(q,n)=>(await jikan("anime",q,n)).map(m=>({kind:"anime",src:"mala:"+m.mal_id,t:m.title_english||m.title,s:join(m.year,m.type,m.episodes?m.episodes+" episodes":""),img:safeImg(m.images&&m.images.jpg&&(m.images.jpg.large_image_url||m.images.jpg.image_url)),d:m.synopsis,tags:(m.genres||[]).map(g=>g.name),eps:m.episodes})),
- manga:async(q,n)=>(await jikan("manga",q,n)).map(m=>({kind:"manga",src:"malm:"+m.mal_id,t:m.title_english||m.title,s:join((m.authors||[]).map(a=>a.name).join(", "),m.volumes?m.volumes+" volumes":"",m.chapters?m.chapters+" chapters":""),img:safeImg(m.images&&m.images.jpg&&(m.images.jpg.large_image_url||m.images.jpg.image_url)),d:m.synopsis,tags:(m.genres||[]).map(g=>g.name)})),
- books:async(q,n)=>((await getJ(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${n}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median`)).docs||[]).map(m=>({kind:"book",src:"ol:"+m.key,t:m.title,s:join((m.author_name||[]).slice(0,2).join(", "),m.first_publish_year),img:m.cover_i?safeImg(`https://covers.openlibrary.org/b/id/${m.cover_i}-L.jpg`):"",d:m.number_of_pages_median?m.number_of_pages_median+" pages":"",tags:[]})),
+ series:async(q,n)=>tmdbKey()?(await tmdb("search/tv",q)).results.slice(0,n).map(m=>({kind:"series",src:"tmdbt:"+m.id,t:m.name,s:yr(m.first_air_date),img:tmImg(m.poster_path),d:m.overview,tags:[]})):(await getJ("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q))).slice(0,n).map(x=>x.show).map(m=>({kind:"series",src:"tvm:"+m.id,t:m.name,s:join(yr(m.premiered),m.status),img:safeImg(m.image&&(m.image.original||m.image.medium||"").replace(/^http:/,"https:")),d:plain(m.summary),tags:m.genres||[],pop:(m.weight||0)*2000,yr:+yr(m.premiered)||0,sc:(m.rating&&m.rating.average)||0})),
+ anime:async(q,n)=>{try{return await ani("ANIME",q,n)}catch(e){}return(await jikan("anime",q,n)).map(m=>({kind:"anime",src:"mala:"+m.mal_id,t:m.title_english||m.title,s:join(m.year,m.type,m.episodes?m.episodes+" episodes":""),img:safeImg(m.images&&m.images.jpg&&(m.images.jpg.large_image_url||m.images.jpg.image_url)),d:m.synopsis,tags:(m.genres||[]).map(g=>g.name),eps:m.episodes,pop:m.members||0,yr:m.year||0,sc:m.score||0}))},
+ manga:async(q,n)=>{try{return await ani("MANGA",q,n)}catch(e){}return(await jikan("manga",q,n)).map(m=>({kind:"manga",src:"malm:"+m.mal_id,t:m.title_english||m.title,s:join((m.authors||[]).map(a=>a.name).join(", "),m.volumes?m.volumes+" volumes":"",m.chapters?m.chapters+" chapters":""),img:safeImg(m.images&&m.images.jpg&&(m.images.jpg.large_image_url||m.images.jpg.image_url)),d:m.synopsis,tags:(m.genres||[]).map(g=>g.name),pop:m.members||0,sc:m.score||0}))},
+ books:async(q,n)=>((await getJ(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=${n}&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,edition_count,ratings_average`)).docs||[]).map(m=>({kind:"book",src:"ol:"+m.key,t:m.title,s:join((m.author_name||[]).slice(0,2).join(", "),m.first_publish_year),img:m.cover_i?safeImg(`https://covers.openlibrary.org/b/id/${m.cover_i}-L.jpg`):"",d:m.number_of_pages_median?m.number_of_pages_median+" pages":"",tags:[],pop:(m.edition_count||0)*1000,yr:m.first_publish_year||0,sc:(m.ratings_average||0)*2})),
  artists:async(q,n)=>(await itunes(q,"musicArtist",n)).map(m=>({kind:"artist",src:"ita:"+m.artistId,t:m.artistName,s:m.primaryGenreName||"",img:"",d:"",tags:[m.primaryGenreName]})),
  albums:async(q,n)=>(await itunes(q,"album",n)).map(m=>({kind:"album",src:"ital:"+m.collectionId,t:m.collectionName,s:join(m.artistName,yr(m.releaseDate),m.trackCount?m.trackCount+" tracks":""),img:art(m.artworkUrl100),d:"",tags:[m.primaryGenreName],by:m.artistName,cid:m.collectionId})),
  songs:async(q,n)=>(await itunes(q,"song",n)).map(m=>({kind:"song",src:"its:"+m.trackId,t:m.trackName,s:join(m.artistName,m.collectionName),img:art(m.artworkUrl100),d:"",tags:[m.primaryGenreName],by:m.artistName}))};
 function bresH(){if(!BRES)return`<div class="empty">${ic("search")}<b>Find something to rate</b><span>Search films, series, anime, manga, books, artists, albums and songs.</span></div>`;
  if(!BRES.length)return`<div class="empty"><span>Searching…</span></div>`;
- return BRES.map((g,gi)=>`${BCAT==="all"?`<div class="sec">${g.label}</div>`:""}${g.items==null?`<div class="lr dash">Searching…</div>`:g.err?`<div class="lr dash">${g.label} search isn’t available right now. Try again in a minute.</div>`:!g.items.length?`<div class="lr dash">Nothing found</div>`:`<div class="pg">${g.items.map((x,i)=>`<div class="tl" data-a="bo" data-g="${gi}" data-i="${i}"><div class="pz${sqK(x.kind)?" sq":""}" style="${x.img?`background-image:url('${x.img}');background-size:cover;background-position:center`:"background:linear-gradient(160deg,#5b3fa0,#2b1b4f)"}">${x.img?"":esc(String(x.t||"?").slice(0,2).toUpperCase())}</div><b>${esc(x.t)}</b><span class="mut">${esc(x.s||"")}</span></div>`).join("")}</div>`}`).join("")}
+ return BRES.map((g,gi)=>`${BCAT==="all"||g.popular?`<div class="sec">${g.popular?"Popular "+g.label.toLowerCase():g.label}</div>`:""}${g.items==null?`<div class="lr dash">Searching…</div>`:g.err?`<div class="lr dash">${g.label} search isn’t available right now. Try again in a minute.</div>`:!g.items.length?`<div class="lr dash">Nothing found</div>`:`<div class="pg">${g.items.map((x,i)=>`<div class="tl" data-a="bo" data-g="${gi}" data-i="${i}"><div class="pz${sqK(x.kind)?" sq":""}" style="${x.img?`background-image:url('${x.img}');background-size:cover;background-position:center`:"background:linear-gradient(160deg,#5b3fa0,#2b1b4f)"}">${x.img?"":esc(String(x.t||"?").slice(0,2).toUpperCase())}</div><b>${esc(x.t)}</b><span class="mut">${esc(x.s||"")}</span></div>`).join("")}</div>`}`).join("")}
 const bpaint=()=>{const e=$("#bres");if(e)e.innerHTML=bresH()};
 /* rank results so a few typed words are enough */
 const norm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\u00c0-\uffff]+/g," ").trim();
-function score(q,x){const n=norm(q),t=norm(x.t),all=(t+" "+norm(x.s)+" "+norm(x.by)).split(" "),w=n.split(" ");let v=w.reduce((a,k)=>a+(all.some(h=>h.startsWith(k))?1:all.some(h=>h.includes(k))?.5:0),0)/w.length;
- if(t===n)v+=2;else if(t.startsWith(n))v+=1;else if(t.includes(n))v+=.5;if(n.length>2&&t.split(" ").map(k=>k[0]).join("")===n.replace(/ /g,""))v+=2;return v}
+function score(q,x){const n=norm(q),t=norm(x.t),al=norm(x.alt),all=(t+" "+al+" "+norm(x.s)+" "+norm(x.by)).split(" "),w=n.split(" ");let v=w.reduce((a,k)=>a+(all.some(h=>h.startsWith(k))?1:all.some(h=>h.includes(k))?.5:0),0)/w.length;
+ const sq=z=>z.replace(/ /g,"");if(t===n||al===n||sq(t)===sq(n)||sq(al)===sq(n))v+=2;else if(t.startsWith(n)||al.startsWith(n))v+=1;else if(t.includes(n)||al.includes(n))v+=.5;v+=Math.min(.9,Math.log10((x.pop||0)+1)/6);if(n.length>2&&t.split(" ").map(k=>k[0]).join("")===n.replace(/ /g,""))v+=2;return v}
 async function find(key,q,n){const big=["albums","songs","artists","films"].includes(key)?40:Math.max(n,15);let L=await PROV[key](q,big);const w=q.split(/\s+/);
  /* a half-typed last word can hide the match: also try without it */
  if(w.length>1&&!L.some(x=>score(q,x)>=1.5)){try{const M=await PROV[key](w.slice(0,-1).join(" "),big),have=new Set(L.map(x=>x.src));L=L.concat(M.filter(x=>!have.has(x.src)))}catch(e){}}
  L=L.filter(x=>x.t).map(x=>[score(q,x),x]).sort((a,b)=>b[0]-a[0]);if(L.some(p=>p[0]>=.5))L=L.filter(p=>p[0]>=.34);
- const out=L.slice(0,n).map(p=>p[1]);
+ let out=L.slice(0,n).map(p=>p[1]);if(BSORT==="pop")out.sort((a,b)=>(b.pop||0)-(a.pop||0));else if(BSORT==="new")out.sort((a,b)=>(b.yr||0)-(a.yr||0));else if(BSORT==="top")out.sort((a,b)=>(b.sc||0)-(a.sc||0));
  if(key==="artists"&&out.length){try{const d=await apple("https://itunes.apple.com/lookup?id="+out.map(x=>x.src.split(":")[1]).join(",")+"&entity=album&limit=1");(d.results||[]).forEach(r=>{if(r.wrapperType==="collection"){const o=out.find(x=>x.src==="ita:"+r.artistId);if(o&&!o.img)o.img=art(r.artworkUrl100)}})}catch(e){}}
  out.best=L.length?L[0][0]:0;return out}
-function bsearch(){clearTimeout(BTM);const q=BQ.trim(),seq=++BSEQ;if(q.length<2){BRES=null;bpaint();return}
+function bpopular(){const seq=BSEQ,keys=BCAT==="all"?["series","anime","manga","books"]:POP[BCAT]?[BCAT]:[];if(!keys.length){BRES=null;bpaint();return}
+ BRES=keys.map(k=>({key:k,label:(BCATS.find(c=>c[0]===k)||[0,k])[1],items:null,popular:true}));bpaint();BRES.forEach(g=>POP[g.key](BCAT==="all"?6:20).then(L=>{if(seq!==BSEQ)return;g.items=L;bpaint()}).catch(()=>{if(seq!==BSEQ)return;g.items=[];g.err=true;bpaint()}))}
+const bfil=()=>{const chip=(a,v,l,on)=>`<button data-a="${a}" data-v="${esc(v)}" class="${on?"on":""}">${l}</button>`;return`<div class="bfil">${[["best","Best match"],["pop","Most popular"],["new","Newest"],["top","Top rated"]].map(o=>chip("bsort",o[0],o[1],BSORT===o[0])).join("")}</div>${BCAT==="anime"||BCAT==="manga"?`<div class="bfil">${chip("bgen","","Any genre",!BGEN)}${GENRES.map(g=>chip("bgen",g,g,BGEN===g)).join("")}</div>`:""}`};
+function bsearch(){clearTimeout(BTM);const q=BQ.trim(),seq=++BSEQ;const f=$("#bfilw");if(f)f.innerHTML=bfil();if(q.length<2){bpopular();return}
  const cats=BCAT==="all"?BCATS.slice(1):BCATS.filter(c=>c[0]===BCAT);BRES=cats.map(c=>({key:c[0],label:c[1],items:null}));bpaint();let left=BRES.length;
  /* in All, put the best matching group first once everything is in */
  const done=()=>{if(--left===0)BRES.sort((a,b)=>(b.best||0)-(a.best||0));bpaint()};
  BRES.forEach(g=>find(g.key,q,BCAT==="all"?6:20).then(L=>{if(seq!==BSEQ)return;g.items=L;g.best=L.best;done()}).catch(e=>{if(seq!==BSEQ)return;console.warn("browse",g.key,e);g.items=[];g.err=true;done()}))}
-const browseView=()=>bigNb("Browse",avBtn())+`<label class="srch">${ic("search")}<input id="bq" placeholder="Search anything to rate" value="${esc(BQ)}" autocomplete="off" enterkeyhint="search" maxlength="80"></label><div class="pills" id="bcat">${BCATS.map(c=>`<button data-a="bcat" data-k="${c[0]}" class="${BCAT===c[0]?"on":""}">${c[1]}</button>`).join("")}</div><div id="bres">${bresH()}</div><p class="mut" style="font-size:11px;text-align:center;margin:26px 8px 0">Search data: ${tmdbKey()?"TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB)":"TVmaze (CC BY-SA)"}, MyAnimeList via Jikan, Open Library and Apple. Nothing is streamed; you only rate.</p>`;
+const browseView=()=>bigNb("Browse",avBtn())+`<label class="srch">${ic("search")}<input id="bq" placeholder="Search anything to rate" value="${esc(BQ)}" autocomplete="off" enterkeyhint="search" maxlength="80"></label><div class="pills" id="bcat">${BCATS.map(c=>`<button data-a="bcat" data-k="${c[0]}" class="${BCAT===c[0]?"on":""}">${c[1]}</button>`).join("")}</div><div id="bfilw">${bfil()}</div><div id="bres">${bresH()}</div><p class="mut" style="font-size:11px;text-align:center;margin:26px 8px 0">Search data: ${tmdbKey()?"TMDB (this product uses the TMDB API but is not endorsed or certified by TMDB)":"TVmaze (CC BY-SA)"}, AniList, MyAnimeList via Jikan, Open Library and Apple. Nothing is streamed; you only rate.</p>`;
 const mine_=src=>S.charts.find(c=>c.src===src);
 const bSheet=x=>{const have=mine_(x.src);return mh(kindL(x.kind),tb("xs","Close"),"")+`<div style="text-align:center">${x.img?`<img src="${x.img}" alt="" style="max-width:180px;max-height:250px;border-radius:14px">`:""}<h2 style="margin:12px 0 2px">${esc(x.t)}</h2><div class="mut">${esc(x.s||"")}</div></div>${x.d?`<p class="mut" style="font-size:14px;line-height:1.45;max-height:180px;overflow:auto">${esc(plain(x.d).slice(0,900))}</p>`:""}<button class="btn" data-a="${have?"bopen":"badd"}">${have?"Open my chart":"Add to my charts"}</button>`};
 async function bAdd(x){const o=mkChartObj(x.kind,String(x.t).slice(0,120),{desc:plain(x.d).slice(0,900),tags:(x.tags||[]).filter(Boolean).slice(0,6).map(t=>String(t).toLowerCase().slice(0,24)),poster:x.img?hiRes(x.img):null,src:x.src});
@@ -1511,18 +1544,40 @@ async function bAdd(x){const o=mkChartObj(x.kind,String(x.t).slice(0,120),{desc:
  try{const id=x.src.split(":")[1];
   if(x.src.startsWith("tvm:")){const L=await getJ(`https://api.tvmaze.com/shows/${encodeURIComponent(id)}/episodes`),m=new Map();L.forEach(e=>{if(!m.has(e.season))m.set(e.season,[]);if(m.get(e.season).length<500)m.get(e.season).push({t:String(e.name||"").slice(0,120),r:null,n:"",img:null})});if(m.size)o.seasons=[...m.values()].map(eps=>({name:"",eps}))}
   else if(x.src.startsWith("tmdbt:")){const d=await tmdb("tv/"+encodeURIComponent(id)),L=(d.seasons||[]).filter(s=>s.season_number>0&&s.episode_count>0);if(L.length)o.seasons=L.map(s=>({name:"",eps:blank(s.episode_count)}))}
-  else if(x.src.startsWith("mala:"))o.seasons=[{name:"",eps:blank(x.eps||12)}];
+  else if(x.src.startsWith("mala:")||x.src.startsWith("ala:"))o.seasons=[{name:"",eps:blank(x.eps||12)}];
   else if(x.src.startsWith("ital:")){const d=await apple(`https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&entity=song`),tr=(d.results||[]).filter(t=>t.wrapperType==="track");if(tr.length)o.desc=("Tracks: "+tr.map(t=>t.trackNumber+". "+t.trackName).join(" · ")).slice(0,900)}
  }catch(e){console.warn("preset",e);toast("Added without the episode or track list")}
  if(x.by){const ar=S.charts.find(c=>c.kind==="artist"&&c.name.toLowerCase()===String(x.by).toLowerCase());if(ar)o.ar=ar.id}
  S.charts.unshift(o);save();return o}
 document.addEventListener("click",async ev=>{const b=ev.target.closest&&ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
- if(a==="bcat"){BCAT=b.dataset.k;document.querySelectorAll("#bcat button").forEach(x=>x.classList.toggle("on",x.dataset.k===BCAT));bsearch();return}
+ if(a==="bsort"){BSORT=b.dataset.v;bsearch();return}
+ if(a==="bgen"){BGEN=b.dataset.v;bsearch();return}
+ if(a==="bcat"){BCAT=b.dataset.k;BGEN="";document.querySelectorAll("#bcat button").forEach(x=>x.classList.toggle("on",x.dataset.k===BCAT));bsearch();return}
  if(a==="bo"){const g=BRES&&BRES[+b.dataset.g];BSEL=g&&g.items[+b.dataset.i];if(BSEL)openSheet("bo",bSheet(BSEL));return}
  if((a==="badd"||a==="bopen")&&BSEL){let c=mine_(BSEL.src);if(!c){if(b.disabled)return;b.disabled=true;b.textContent="Adding…";c=await bAdd(BSEL);toast("Added to My charts")}closeRaw();V={p:"chart",id:c.id,t:"eps",s:0};render()}
 });
 document.addEventListener("input",ev=>{if(ev.target&&ev.target.id==="bq"){BQ=ev.target.value;clearTimeout(BTM);BTM=setTimeout(bsearch,550)}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&ev.target&&ev.target.id==="bq"){BQ=ev.target.value;bsearch();ev.target.blur()}});
+
+/* ===== v1.2.4: manga chapters, calendar ===== */
+const chapAvg=(c,k)=>{const v=(c.ch||[]).map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+function chapCard(c){const L=c.ch||[];return`<div class="card"><div class="row"><b class="sp">Chapters</b><button data-a="chm">−</button><input id="chn" type="number" min="0" max="2000" value="${L.length}" style="width:80px;text-align:center"><button data-a="chp">+</button></div><p class="mut" style="margin:6px 0">Rate single chapters: illustrations and overall.${chapAvg(c,"ovr")!=null?" Average ★ "+chapAvg(c,"ovr").toFixed(1):""}</p>${L.length?`<div class="grp" style="max-height:320px;overflow:auto">${L.map((x,i)=>`<button class="lr" data-a="che" data-i="${i}"><span class="sp">Chapter ${i+1}</span><span class="mut">${x.art!=null?"Art "+x.art.toFixed(1)+" · ":""}${x.ovr!=null?"★ "+x.ovr.toFixed(1):"Rate"}</span></button>`).join("")}</div>`:""}</div>`}
+let CHI=0;
+const chapSheet=(c,i)=>{const x=c.ch[i],row=(k,l)=>`<div class="card"><div class="row"><b class="sp">${l}</b><b id="chv_${k}">${x[k]==null?"–":x[k].toFixed(1)}</b></div><input type="range" data-ch="${k}" min="0" max="10" step="0.1" value="${x[k]==null?7:x[k]}" style="width:100%"></div>`;return mh("Chapter "+(i+1),"",tb("xs","Done","b"))+row("art","Illustrations / Drawing")+row("ovr","Overall")};
+const chapH=c=>{if(c.kind!=="manga")return"";const L=(c.ch||[]).map((x,i)=>[x,i]).filter(p=>p[0].ovr!=null||p[0].art!=null);if(!L.length)return"";return`<div class="sec" style="margin:22px 0 8px">Chapters</div><div class="card"><div style="display:flex;gap:4px;align-items:flex-end;height:110px;overflow-x:auto">${L.map(([x,i])=>{const v=x.ovr!=null?x.ovr:x.art;return`<i title="Chapter ${i+1}: ${v.toFixed(1)}" style="flex:0 0 10px;height:${Math.max(6,v*10)}px;border-radius:4px;background:${col(v)}"></i>`}).join("")}</div><div class="mut" style="font-size:13px;margin-top:8px">${L.length} rated${chapAvg(c,"ovr")!=null?" · overall ★ "+chapAvg(c,"ovr").toFixed(1):""}${chapAvg(c,"art")!=null?" · art ★ "+chapAvg(c,"art").toFixed(1):""}</div></div>`};
+const setCh=(c,n)=>{n=Math.max(0,Math.min(2000,Math.round(n)||0));const L=c.ch||[];c.ch=Array.from({length:n},(_,i)=>L[i]||{art:null,ovr:null});c.updatedAt=Date.now();save();render()};
+let DPI=0,DPM=new Date();
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function dpSheet(){const c=cur(),sel=(c.seasons[DPI]||{}).w||"",y=DPM.getFullYear(),m=DPM.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),today=iso(new Date());
+ return mh(c.kind==="game"?"Played on":"Watched on",tb("dpclr","Clear"),tb("xs","Done","b"))+`<div class="card cal"><div class="row"><button data-a="dpnav" data-v="-12">«</button><button data-a="dpnav" data-v="-1">‹</button><b class="sp" style="text-align:center">${DPM.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button data-a="dpnav" data-v="1">›</button><button data-a="dpnav" data-v="12">»</button></div><div class="calg">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<small>${d}</small>`).join("")}${"<i></i>".repeat(first)}${Array.from({length:days},(_,i)=>{const v=iso(new Date(y,m,i+1));return`<button data-a="dpset" data-v="${v}" class="${v===sel?"on":""}${v===today?" now":""}">${i+1}</button>`}).join("")}</div><button class="btn" data-a="dpset" data-v="${today}">Today</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a==="dp"){DPI=+b.dataset.i;const w=(cur().seasons[DPI]||{}).w;DPM=w?new Date(+w.slice(0,4),+w.slice(5,7)-1,1):new Date();openSheet("dp",dpSheet())}
+ else if(a==="dpnav"){DPM=new Date(DPM.getFullYear(),DPM.getMonth()+(+b.dataset.v),1);$("#sh").innerHTML=dpSheet()}
+ else if(a==="dpset"||a==="dpclr"){const c=cur();c.seasons[DPI].w=a==="dpclr"?null:b.dataset.v;c.updatedAt=Date.now();save();closeSheet();render()}
+ else if(a==="chm"||a==="chp"){const c=cur();setCh(c,(c.ch||[]).length+(a==="chp"?1:-1))}
+ else if(a==="che"){CHI=+b.dataset.i;openSheet("che",chapSheet(cur(),CHI))}});
+document.addEventListener("input",e=>{const t=e.target,k=t&&t.dataset&&t.dataset.ch;if(!k)return;const c=cur(),x=c&&c.ch&&c.ch[CHI];if(!x)return;x[k]=Math.round(+t.value*10)/10;$("#chv_"+k).textContent=x[k].toFixed(1);c.updatedAt=Date.now();save()});
+document.addEventListener("change",e=>{const t=e.target;if(!t)return;const c=t.dataset&&t.dataset.adv||t.id==="chn"?cur():null;if(!c)return;if(t.id==="chn")setCh(c,+t.value);else{c.simple=!t.checked;c.updatedAt=Date.now();save();render()}});
 
 /* ===== v1.1.2: mouse wheel, hold +/-, direct input ===== */
 /* "3" -> 3.0, "86" -> 8.6, "96" -> 9.6, "10" -> 10, "8.6" and "8,6" work too */
@@ -1545,6 +1600,7 @@ function parseRate(x){x=String(x).trim().replace(",",".");if(!x)return null;if(x
 /* ===== v1.1.2: bucket presets + history ===== */
 const bpkSheet=c=>mh("Rating buckets","",tb("xs","Done","b"))+`<p class="mut" style="margin:0 4px 8px">Choose the buckets this chart uses. Your default comes from Settings, Rating buckets.</p><div class="grp"><button class="lr" data-a="bpick" data-i="-1"><span class="sp"><b>Default (your buckets)</b><span style="display:flex;gap:3px;margin-top:5px">${(S.bk||DB).map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${c.bks?"":ic("ok")}</button>${(S.bps||[]).map((p,i)=>`<button class="lr" data-a="bpick" data-i="${i}"><span class="sp"><b>${esc(p.name)}</b><span style="display:flex;gap:3px;margin-top:5px">${p.bk.map(x=>`<i style="width:16px;height:8px;border-radius:3px;background:${esc(x[1])}"></i>`).join("")}</span></span>${JSON.stringify(p.bk)===JSON.stringify(c.bks)?ic("ok"):""}</button>`).join("")}</div>`;
 const HISTORY=[
+ ["1.2.4","Theme editor: full app preview, liquid glass picker, more gradients, better textures, undo, finger resizing.","Friends: send a library link and see each other’s charts.","Browse: popular lists, sorting, genres and better anime and manga results.","Manga features and chapter ratings, a simple rating switch and a new calendar."],
  ["1.2.3","New Dark theme next to Pear and Light.","Custom themes: colours, fonts, buttons, backgrounds, textures, photos, stickers and drawing.","Export and import themes as files."],
  ["1.2.2","Friends: share a friend link, add friends and see their charts.","Better Browse search, artist pictures and sharper covers.","Fixes: popup repeating, see-through menus on some phones, fewer Google reconnect prompts.","Updated Terms and Privacy Policy."],
  ["1.2.1","Browse: search films, series, anime, manga, books, artists, albums and songs, and add them as ready-made charts.","New chart types: Anime and Manga."],
@@ -1578,7 +1634,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.clos
 document.addEventListener("change",ev=>{if(ev.target&&ev.target.id==="ew")saveEp()});
 function pubView(c){const o=V.ro,pv=!!o.preview,n=eps(c).length,sr=serial(c.kind),gr=V.t==="grid",fx=sr?"":radarCard(c)+featH(c),tags=(c.tags||[]).map(t=>`<span class="chp">${esc(t)}</span>`).join(""),long=(c.desc||"").length>200;
  return`<div class="nb gh"><button class="gb" data-a="home" aria-label="Back">${ic("back")}</button><span class="tt"></span><span class="nbr" style="gap:8px">${pv?`<button class="gb" data-a="home" aria-label="Edit">${ic("edit")}</button>`:""}<button class="gb" data-a="shr" aria-label="Share">${ic("share")}</button></span></div>
-<div class="rh gh"><div class="rb" style="${cover(c)}"></div><div class="row rmain"><div class="pst big" style="${cover(c)}"></div><div class="sp"><div class="big2"><span class="or">★</span> ${bdg(c)}<small> (${rated(c).length} rated)</small></div><h2>${esc(c.name)}</h2><div class="mut">${sr?pl(c.seasons.length,c.sl)+" · ":""}${pl(n,c.el)}</div></div></div></div>`+(pv?`<div class="note">${ic("eye")}<span class="sp">This is how others see your chart.</span><button class="tb b" data-a="home">Done</button></div>`:"")+(tags?`<div class="chips">${tags}</div>`:"")+`<div class="row" style="margin:14px 0 4px"><span class="av sm">${avIn(o.icon,o.nick)}</span><b>${esc(o.nick||"Member")}</b></div>${fx?"":`<div class="row" style="margin:14px 0 6px"><select id="vw" class="psel" aria-label="View"><option value="grid"${gr?" selected":""}>Grid</option><option value="eps"${gr?"":" selected"}>${esc(c.el||"Episode")} list</option></select>${gr?`<button class="gb2" data-a="invt" aria-label="Swap rows and columns">${ic("swap")}</button>`:""}</div>`+(gr?gridTab(c):epsTab(c))}${fx}<div class="sec" style="margin:26px 0 8px">Rating key</div>${legendH()}`+(c.desc?`<div class="sec" style="margin:24px 0 8px">About</div><p class="desc${V.more?"":" cl"}">${esc(c.desc)}</p>${long?`<button class="lnk" data-a="more" style="padding:4px 0">${V.more?"Show less":"Show more"}</button>`:""}`:"")+linkH(c)+frH(c)+datesH(c)+(window.RGF?RGF.copyH(c):"")}
+<div class="rh gh"><div class="rb" style="${cover(c)}"></div><div class="row rmain"><div class="pst big" style="${cover(c)}"></div><div class="sp"><div class="big2"><span class="or">★</span> ${bdg(c)}<small> (${rated(c).length} rated)</small></div><h2>${esc(c.name)}</h2><div class="mut">${sr?pl(c.seasons.length,c.sl)+" · ":""}${pl(n,c.el)}</div></div></div></div>`+(pv?`<div class="note">${ic("eye")}<span class="sp">This is how others see your chart.</span><button class="tb b" data-a="home">Done</button></div>`:"")+(tags?`<div class="chips">${tags}</div>`:"")+`<div class="row" style="margin:14px 0 4px"><span class="av sm">${avIn(o.icon,o.nick)}</span><b>${esc(o.nick||"Member")}</b></div>${fx?"":`<div class="row" style="margin:14px 0 6px"><select id="vw" class="psel" aria-label="View"><option value="grid"${gr?" selected":""}>Grid</option><option value="eps"${gr?"":" selected"}>${esc(c.el||"Episode")} list</option></select>${gr?`<button class="gb2" data-a="invt" aria-label="Swap rows and columns">${ic("swap")}</button>`:""}</div>`+(gr?gridTab(c):epsTab(c))}${fx}<div class="sec" style="margin:26px 0 8px">Rating key</div>${legendH()}`+(c.desc?`<div class="sec" style="margin:24px 0 8px">About</div><p class="desc${V.more?"":" cl"}">${esc(c.desc)}</p>${long?`<button class="lnk" data-a="more" style="padding:4px 0">${V.more?"Show less":"Show more"}</button>`:""}`:"")+chapH(c)+linkH(c)+frH(c)+datesH(c)+(window.RGF?RGF.copyH(c):"")}
 
 /* ===== v1.0 final: sharper posters, share editor, AI import guide ===== */
 let POSHQ=null,PST=0,PRAF=0,PBUSY=false,PAGAIN=false,PFAST=false;
@@ -1587,7 +1643,7 @@ const F2='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sys
 
 Object.assign(IDB,{del(k){return new Promise(r=>{if(!this.db)return r(false);try{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=()=>r(true);t.onerror=()=>r(false);t.onabort=()=>r(false)}catch(e){r(false)}})},keys(){return new Promise(r=>{if(!this.db)return r([]);try{const q=this.db.transaction("kv").objectStore("kv").getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})}});
 
-const okU=u=>typeof u==="string"&&/^(data:image\/|\/_blob\/|https:\/\/([a-z0-9-]+\.)*(tvmaze\.com|tmdb\.org|mzstatic\.com|openlibrary\.org|myanimelist\.net)\/[^"'()\\\s<>]*$)/i.test(u)?u:null;
+const okU=u=>typeof u==="string"&&/^(data:image\/|\/_blob\/|https:\/\/([a-z0-9-]+\.)*(tvmaze\.com|anilist\.co|tmdb\.org|mzstatic\.com|openlibrary\.org|myanimelist\.net)\/[^"'()\\\s<>]*$)/i.test(u)?u:null;
 
 function migrate(){S.charts=S.charts||[];S.charts.forEach(c=>{c.cast=c.cast||[];c.tags=c.tags||[];c.kind=c.kind||"series";const t=parseInt(String(c.id).slice(0,8),36);c.createdAt=c.createdAt||(t>1e12&&t<4e12?t:0);c.updatedAt=c.updatedAt||c.createdAt;c.poster=okU(c.poster);c.hq=typeof c.hq==="string"&&c.hq.startsWith("img:")?c.hq:okU(c.hq);(c.seasons||[]).forEach(x=>x.eps.forEach(e=>{e.img=okU(e.img)}))});if(!["light","dark"].includes(S.theme)&&!String(S.theme).startsWith("custom:"))S.theme="pear";S.cols=S.cols||2;S.v=3;migrateCast()}
 
@@ -1831,7 +1887,7 @@ const files=async()=>(await(await api(API+"files?spaces=appDataFolder&orderBy=cr
 const sig=f=>f.map(x=>x.id+":"+x.version).join();
 /* returns true when this device and Drive agree */
 async function sync(first){
-  if(!mine()||(AUTH&&!first))return false;
+  if(window.RGPREVIEW||!mine()||(AUTH&&!first))return false;
   if(!live()){say(again);return false}
   if(busy){soon();return false}
   busy=true;const owner=ACTIVE;
@@ -1934,7 +1990,7 @@ function safeChart(x){if(!x||!okId(x.id))return null;return{id:x.id,name:txt(x.n
 const shared=()=>({app:"RateGraph",type:"friend",nick:S.me.nick||"",username:S.me.username||"",icon:S.me.icon||null,copy:!!S.me.copyOk,charts:S.charts.map(x=>safeChart(stripNotes(x))).filter(Boolean)});
 const stripNotes=x=>({...x,seasons:x.seasons.map(s=>({name:s.name,eps:s.eps.map(e=>({t:e.t,r:e.r,sc:e.sc}))}))});
 async function upload(id,obj){const st=await api(UP+id+"?uploadType=resumable",{method:"PATCH",headers:{"Content-Type":"application/json; charset=UTF-8"},body:"{}"});await api(st.headers.get("Location"),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)})}
-async function publish(){if(pubBusy||!mine()||!live()||!S.me.shareId)return;pubBusy=true;try{const d=shared(),k=JSON.stringify(d);if(k!==pubLast){await upload(S.me.shareId,d);pubLast=k}}catch(e){console.warn("share",e)}finally{pubBusy=false}}
+async function publish(){if(window.RGPREVIEW||pubBusy||!mine()||!live()||!S.me.shareId)return;pubBusy=true;try{const d=shared(),k=JSON.stringify(d);if(k!==pubLast){await upload(S.me.shareId,d);pubLast=k}}catch(e){console.warn("share",e)}finally{pubBusy=false}}
 function shareOn(){setup();if(!window.google||!CID)return toast("Google sign-in isn’t set up yet");
  google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE+" https://www.googleapis.com/auth/drive.file",error_callback:()=>toast("Google window was closed or blocked"),callback:async r=>{
   if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,"https://www.googleapis.com/auth/drive.file"))return toast("Tick the box so your friend link can be made");
@@ -1945,18 +2001,27 @@ function shareOn(){setup();if(!window.google||!CID)return toast("Google sign-in 
 async function shareOff(){if(!live())return connect();try{await api(API+"files/"+S.me.shareId,{method:"DELETE"});delete S.me.shareId;pubLast="";S.me.updatedAt=Date.now();save();paint();toast("Sharing stopped")}catch(e){toast("Couldn’t stop sharing, try again")}}
 const ckey=id=>"rg.fr."+id;
 async function load(id){const r=await fetch(API+"files/"+id+"?alt=media&key="+encodeURIComponent(APIKEY));if(!r.ok)throw Error("friend "+r.status);const d=await r.json();if(!d||d.app!=="RateGraph"||d.type!=="friend")throw Error("not a friend file");
- const o={nick:txt(d.nick,40)||"Friend",username:txt(d.username,20).replace(/[^a-z0-9_]/g,""),icon:okU(d.icon),copy:!!d.copy,charts:(Array.isArray(d.charts)?d.charts:[]).slice(0,500).map(safeChart).filter(Boolean)};jset(ckey(id),o);return o}
+ const o=friendFrom(d);jset(ckey(id),o);return o}
+const friendFrom=d=>{const o={nick:txt(d.nick,40)||"Friend",username:txt(d.username,20).replace(/[^a-z0-9_]/g,""),icon:okU(d.icon),copy:!!d.copy,charts:(Array.isArray(d.charts)?d.charts:[]).slice(0,500).map(safeChart).filter(Boolean)};return o};
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0));
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T("gzip"))).arrayBuffer());
+async function libLink(){const d=shared(),web=u=>u&&/^https:/.test(u)?u:null;d.icon=null;d.charts.forEach(x=>x.poster=web(x.poster));
+ const z=window.CompressionStream,bytes=new TextEncoder().encode(JSON.stringify(d));return location.origin+location.pathname+"#lib="+(z?"z"+b64(await pipe(bytes,CompressionStream)):"j"+b64(bytes))}
+async function addLib(code){try{let u=unb64(code.slice(1));if(code[0]==="z")u=await pipe(u,DecompressionStream);if(u.length>6e6)throw Error("too big");const d=JSON.parse(new TextDecoder().decode(u));if(!d||d.app!=="RateGraph"||d.type!=="friend")throw Error("not a library");
+  const o=friendFrom(d),id="lib_"+(o.username||o.nick.replace(/[^a-z0-9]/gi,"")||"friend");jset(ckey(id),o);S.friends=(S.friends||[]).filter(f=>f.id!==id).concat({id,nick:o.nick,username:o.username,snap:true,addedAt:Date.now()});S.metaAt=Date.now();save();openSheet("frs2",view(o));FR=o;toast("Added "+o.nick)}
+ catch(e){console.warn(e);toast("That library link is broken or cut off. Ask for it again.")}}
+const libCode=v=>{const m=String(v).match(/lib=([zj][A-Za-z0-9_-]+)/);return m?m[1]:null};
 const parseLink=v=>{const m=String(v).match(/friend=([A-Za-z0-9_-]+)/);const id=m?m[1]:String(v).trim();return okId(id)&&id.length>15?id:null};
-async function add(v){const id=parseLink(v);if(!id)return toast("That isn’t a friend link");if(!APIKEY)return toast("Friends aren’t set up on this site yet");if(id===S.me.shareId)return toast("That’s your own link");
+async function add(v){const code=libCode(v);if(code)return addLib(code);const id=parseLink(v);if(!id)return toast("That isn’t a friend link");if(!APIKEY)return toast("Friends aren’t set up on this site yet");if(id===S.me.shareId)return toast("That’s your own link");
  try{const o=await load(id);S.friends=(S.friends||[]).filter(f=>f.id!==id).concat({id,nick:o.nick,username:o.username,addedAt:Date.now()});S.metaAt=Date.now();save();paint();toast("Added "+o.nick)}catch(e){console.warn(e);toast("Couldn’t open that link. Ask your friend to check it.")}}
 const av=o=>`<span class="av sm">${o&&o.icon?`<img src="${o.icon}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(((o&&o.nick)||"?")[0].toUpperCase())}</span>`;
-function sheet(){const L=S.friends||[];return mh("Friends","",tb("xs","Done","b"))+(!APIKEY?`<div class="note"><span class="sp">Friends need one more setup step by the site owner (a Google API key).</span></div>`:"")
- +`<div class="sec">My friend link</div>`+(S.me.shareId?`<div class="grp"><button class="lr" data-a="frcopyl"><span class="sp"><b>Copy my friend link</b><span class="mut" style="display:block">Anyone with it can see your charts and ratings</span></span></button><button class="lr" data-a="frok"><span class="sp">Friends may copy my charts</span><span class="mut">${S.me.copyOk?"On":"Off"}</span></button><button class="lr red" data-a="froff"><span class="sp">Stop sharing</span></button></div>`:`<button class="btn" data-a="fron" style="margin-top:0" ${APIKEY?"":"disabled"}>Turn on my friend link</button><p class="mut" style="font-size:13px;margin:8px 4px">Off by default. Your notes, dates and email are never shared.</p>`)
+function sheet(){const L=S.friends||[];return mh("Friends","",tb("xs","Done","b"))+`<div class="sec">Share my library</div><button class="btn" data-a="frlib" style="margin-top:0">Copy my library link</button><p class="mut" style="font-size:13px;margin:8px 4px">Your charts travel inside the link, as they are right now. Notes, dates and email are left out.</p><div class="grp"><button class="lr" data-a="frok"><span class="sp">Friends may copy my charts</span><span class="mut">${S.me.copyOk?"On":"Off"}</span></button></div>`+(APIKEY?`<div class="sec">Live link (updates by itself)</div>`+(S.me.shareId?`<div class="grp"><button class="lr" data-a="frcopyl"><span class="sp">Copy my live link</span></button><button class="lr red" data-a="froff"><span class="sp">Stop sharing</span></button></div>`:`<button class="btn" data-a="fron" style="margin-top:0">Turn on live link</button>`):"")
  +`<div class="sec">Add a friend</div><div class="grp"><label class="lr fl"><span>Link</span><input id="frin" placeholder="Paste their friend link" autocomplete="off"></label></div><button class="btn" data-a="fradd" style="margin-top:0">Add friend</button>`
  +`<div class="sec">My friends</div>`+(L.length?`<div class="grp">${L.map(f=>`<div class="lr"><button class="sp" data-a="fropen2" data-id="${esc(f.id)}" style="display:flex;gap:10px;align-items:center;background:none;text-align:left;padding:0">${av(jget(ckey(f.id))||f)}<span class="sp"><b>${esc(f.nick)}</b><span class="mut" style="display:block">@${esc(f.username||"")}</span></span></button><button class="ib" data-a="frrm" data-id="${esc(f.id)}">${ic("x")}</button></div>`).join("")}</div>`:`<div class="lr dash">No friends yet</div>`)}
 const paint=()=>{if(!$("#ov").hidden&&SHK==="frs2")$("#sh").innerHTML=sheet()};
 function view(o){return mh(esc(o.nick),tb("mfr","Back"),tb("xs","Done","b"))+(o.charts.length?`<div class="pg">${o.charts.map((x,i)=>`<div class="tl" data-a="frch" data-i="${i}"><div class="pz${sqK(x.kind)?" sq":""}" style="${cover(x)}">${x.poster?"":esc(x.name.slice(0,2).toUpperCase())}<i class="bd">★ ${bdg(x)}</i></div><b>${esc(x.name)}</b></div>`).join("")}</div>`:`<div class="lr dash">Nothing shared yet</div>`)}
-async function open(id){let o=jget(ckey(id));if(o){FR=o;$("#sh").innerHTML=view(o)}else $("#sh").innerHTML=mh("Friend",tb("mfr","Back"),"")+`<div class="lr dash">Loading…</div>`;
+async function open(id){let o=jget(ckey(id));if(id.startsWith("lib_")){if(!o)return toast("Ask your friend to send their library link again");FR=o;$("#sh").innerHTML=view(o);return}if(o){FR=o;$("#sh").innerHTML=view(o)}else $("#sh").innerHTML=mh("Friend",tb("mfr","Back"),"")+`<div class="lr dash">Loading…</div>`;
  if(!APIKEY)return;try{const n=await load(id);FR=n;if(SHK==="frs2"&&!$("#ov").hidden)$("#sh").innerHTML=view(n)}catch(e){if(!o)toast("Couldn’t load. They may have stopped sharing.")}}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
  if(a==="mfr"){closeDr();if($("#ov").hidden||SHK!=="frs2"){closeRaw();openSheet("frs2",sheet())}else $("#sh").innerHTML=sheet();return}
@@ -1964,6 +2029,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  else if(a==="frok"){S.me.copyOk=!S.me.copyOk;S.me.updatedAt=Date.now();save();paint();publish()}
  else if(a==="frcopyl"){copyText(link()).then(()=>toast("Friend link copied")).catch(()=>toast(link()))}
  else if(a==="fradd")add($("#frin").value);
+ else if(a==="frlib"){const u=await libLink();try{if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent))await navigator.share({title:"My RateGraph library",url:u});else{await copyText(u);toast("Library link copied")}}catch(x){if(x&&x.name!=="AbortError")copyText(u).then(()=>toast("Library link copied")).catch(()=>toast("Couldn’t copy the link"))}}
  else if(a==="frrm"){S.friends=(S.friends||[]).filter(f=>f.id!==id);S.metaAt=Date.now();try{localStorage.removeItem(ckey(id))}catch(x){}save();paint()}
  else if(a==="fropen2")open(id);
  else if(a==="frch"&&FR){const x=FR.charts[+b.dataset.i];if(!x)return;closeRaw();V={p:"chart",id:x.id,t:"eps",s:0,ro:{nick:FR.nick,icon:FR.icon,charts:FR.charts,friend:true,copy:FR.copy,preview:false}};render()}
@@ -1971,8 +2037,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 });
 window.RGF={publish,copyH:c=>V.ro&&V.ro.friend&&V.ro.copy?`<button class="btn" data-a="frtake">Copy to my charts</button>`:""};
 /* opening a friend link */
-const pend=()=>{const m=location.hash.match(/friend=([A-Za-z0-9_-]+)/);if(m){jset("rgc.friend",m[1]);history.replaceState(null,"",location.pathname)}};pend();addEventListener("hashchange",pend);
-setInterval(()=>{const id=jget("rgc.friend");if(id&&!AUTH&&!NEED&&$("#ov").hidden&&isG()){jset("rgc.friend",null);openSheet("frs2",sheet());const i=$("#frin");if(i)i.value=location.origin+location.pathname+"#friend="+id}},1200);
+const pend=()=>{const l=libCode(location.hash),m=location.hash.match(/friend=([A-Za-z0-9_-]+)/);if(l||m){if(l)jset("rgc.lib",l);else jset("rgc.friend",m[1]);history.replaceState(null,"",location.pathname)}};pend();addEventListener("hashchange",pend);
+setInterval(()=>{const l=jget("rgc.lib");if(l&&!AUTH&&!NEED&&!window.RGPREVIEW&&$("#ov").hidden&&isG()){jset("rgc.lib",null);addLib(l)}const id=jget("rgc.friend");if(id&&!AUTH&&!NEED&&$("#ov").hidden&&isG()){jset("rgc.friend",null);openSheet("frs2",sheet());const i=$("#frin");if(i)i.value=location.origin+location.pathname+"#friend="+id}},1200);
 window.RGC={now:()=>{dirty=true;sync()},soon:()=>{dirty=true;jset("rgc.pending",1);if(mine())soon()},isG,
   text:()=>mine()&&live()?status:again,
   row:()=>mine()&&live()?`<div class="lr"><span class="sp">Google account</span><span class="mut">${esc(user.email||"Connected")}</span></div>`
@@ -2008,14 +2074,18 @@ document.addEventListener("click",async e=>{
 /* ===== Themes 1.2.3: Pear, Light, Dark and custom themes ===== */
 (()=>{
 const FONTS=["System","Inter","Poppins","Montserrat","Oswald","Bebas Neue","Playfair Display","Merriweather","Fredoka","Lobster","Pacifico","Caveat","Indie Flower","Permanent Marker","Space Mono","Press Start 2P"];
-const TEXTURES=[["none","None"],["matte","Matte"],["glossy","Glossy"],["paper","Paper"],["crayon","Crayon"],["coffee","Coffee"],["drawn","Drawn"]];
+const TEXTURES=[["none","None"],["matte","Matte grain"],["paper","Paper"],["linen","Linen"],["glossy","Glossy"],["crayon","Crayon"],["coffee","Coffee"],["drawn","Doodles"]];
+const GRADS=[["linear","Linear"],["radial","Spotlight"],["aurora","Aurora"],["waves","Sweep"],["bands","Three tone"]];
+const GLASS=[[".nav","Bottom bar"],[".nb","Top bar"],[".btn,.pri","Main buttons"],[".tb,.ib","Small buttons"],[".tabs,.seg,.pills button","Filters"],[".tl .pz","Posters"],[".grp,.card","Cards"],[".srch","Search box"],["h1","Big titles"],[".av","Profile picture"]];
 const ROLES=[["title","Page titles"],["chart","Series and chart names"],["name","Username"],["button","Buttons"],["body","Normal text"]];
-const COLORS=[["bg","Background"],["bg2","Second background"],["card","Cards"],["text","Text"],["mut","Quiet text"],["accent","Buttons and links"],["btnText","Button text"]];
-const BTNS=[["pill","Pill"],["rounded","Rounded"],["square","Square"],["outline","Outline"],["glass","Glass"]];
+const COLORS=[["bg","Background"],["bg2","Gradient colour 2"],["bg3","Gradient colour 3"],["card","Cards"],["text","Text"],["mut","Quiet text"],["accent","Buttons and links"],["btnText","Button text"]];
+const BTNS=[["pill","Pill"],["rounded","Rounded"],["square","Square"],["outline","Outline"],["glass","Glass"],["liquid","Liquid glass"]];
 const ACTS=[["new","New chart"],["mc","Browse"],["mfr","Friends"],["mchars","Characters"],["mb","Rating buckets"]];
-const BASE={light:{bg:"#f5f5f7",bg2:"#e8eefc",card:"#ffffff",text:"#111114",mut:"#66666f",accent:"#0a6cff",btnText:"#ffffff"},
- dark:{bg:"#0c0c0f",bg2:"#161a2b",card:"#1b1b21",text:"#f4f4f6",mut:"#9d9da8",accent:"#6ea8ff",btnText:"#07101f"}};
-let ED=null,TAB="colors",SEL=null,DRAW=false,ERASE=false,PEN={c:"#ff3b6b",w:6};
+const BASE={light:{bg:"#f5f5f7",bg2:"#e8eefc",bg3:"#ffe4ec",card:"#ffffff",text:"#111114",mut:"#66666f",accent:"#0a6cff",btnText:"#ffffff"},
+ dark:{bg:"#0c0c0f",bg2:"#161a2b",bg3:"#2a0f22",card:"#1b1b21",text:"#f4f4f6",mut:"#9d9da8",accent:"#6ea8ff",btnText:"#07101f"}};
+let ED=null,TAB="colors",SEL=null,DRAW=false,ERASE=false,PEN={c:"#ff3b6b",w:6},UNDO=[],REDO=[],ROLE=null,PICK="add",PRE=false,SNAP=null;
+const mark=()=>{if(!ED)return;const s=JSON.stringify(ED);if(UNDO[UNDO.length-1]!==s){UNDO.push(s);if(UNDO.length>60)UNDO.shift();REDO=[]}};
+function step(from,to){if(!ED||!from.length)return;to.push(JSON.stringify(ED));ED=JSON.parse(from.pop());SEL=null;paint();panel()}
 const uidT=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hex=(x,d)=>/^#[0-9a-f]{6}$/i.test(x)?x:d;
 const clamp=(n,a,b,d)=>typeof n==="number"&&isFinite(n)?Math.max(a,Math.min(b,n)):d;
@@ -2023,14 +2093,29 @@ const rgba=(h,a)=>`rgba(${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)
 const imgs=()=>S.timg||(S.timg={});
 const okImg=u=>typeof u==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u);
 const activeT=()=>ED||(String(S.theme).startsWith("custom:")?(S.themes||[]).find(t=>t.id===S.theme.slice(7)):null);
-const fresh=base=>({id:uidT("th_"),name:"",base,colors:{...BASE[base]},bgMode:"solid",texture:"none",tex:.5,bgImg:null,fonts:{title:"System",chart:"System",name:"System",button:"System",body:"System"},btn:"pill",shadow:true,alpha:1,items:[],strokes:[]});
+const fresh=base=>({id:uidT("th_"),name:"",base,colors:{...BASE[base]},bgMode:"solid",grad:"linear",angle:160,syncBar:true,bar:BASE[base].bg,glass:[],texture:"none",tex:.5,bgImg:null,fonts:{title:"System",chart:"System",name:"System",button:"System",body:"System"},btn:"pill",shadow:true,alpha:1,items:[],strokes:[]});
 
-/* textures are generated, so nothing is downloaded */
-const noise=(f,o,c)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='${o}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${c} 0 0 0 0 ${c} 0 0 0 0 ${c} 0 0 0 .9 0'/></filter><rect width='240' height='240' filter='url(#n)'/></svg>`)}")`;
-function texture(t,dark){const c=dark?1:0;return{none:"none",matte:noise(.9,2,c),paper:noise(".04",5,c),crayon:noise(".9 .06",2,c),
- glossy:"linear-gradient(115deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.55) 34%,rgba(255,255,255,0) 46%),linear-gradient(115deg,rgba(255,255,255,0) 60%,rgba(255,255,255,.3) 70%,rgba(255,255,255,0) 80%)",
- coffee:"radial-gradient(circle at 18% 22%,transparent 62px,rgba(120,72,30,.55) 66px,rgba(120,72,30,.12) 72px,transparent 76px),radial-gradient(circle at 84% 70%,transparent 90px,rgba(120,72,30,.45) 95px,transparent 104px),radial-gradient(ellipse at 50% 100%,rgba(150,95,45,.45),transparent 60%),linear-gradient(rgba(170,120,70,.22),rgba(170,120,70,.22))",
- drawn:`repeating-linear-gradient(47deg,transparent 0 11px,rgba(${c*255},${c*255},${c*255},.16) 11px 12px),repeating-linear-gradient(-52deg,transparent 0 17px,rgba(${c*255},${c*255},${c*255},.1) 17px 18px)`}[t]||"none"}
+/* textures are painted on a canvas in the browser, so nothing is downloaded */
+const TC=new Map();
+function texture(type,dark,k){if(type==="none")return null;if(type==="glossy")return`linear-gradient(115deg,rgba(255,255,255,0) 18%,rgba(255,255,255,${.5*k}) 32%,rgba(255,255,255,0) 44%),linear-gradient(115deg,rgba(255,255,255,0) 58%,rgba(255,255,255,${.28*k}) 68%,rgba(255,255,255,0) 80%),radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,${.35*k}),rgba(255,255,255,0) 60%)`;
+ const key=type+dark+Math.round(k*20);if(TC.has(key))return TC.get(key);const N=type==="coffee"?900:512,c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d");let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,ink=a=>dark?`rgba(255,255,255,${a*k})`:`rgba(40,30,20,${a*k})`;g.lineCap="round";
+ const grain=(a,n)=>{for(let i=0;i<n;i++){g.fillStyle=R()<.5?`rgba(255,255,255,${R()*a*k})`:`rgba(0,0,0,${R()*a*k})`;g.fillRect(R()*N,R()*N,1.4,1.4)}};
+ if(type==="matte")grain(.22,52000);
+ if(type==="paper"){grain(.14,26000);for(let i=0;i<900;i++){const x=R()*N,y=R()*N,an=R()*6.28,l=6+R()*18;g.strokeStyle=ink(.04+R()*.1);g.lineWidth=.6+R()*.7;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(an+.6)*l/2,y+Math.sin(an+.6)*l/2,x+Math.cos(an)*l,y+Math.sin(an)*l);g.stroke()}}
+ if(type==="linen"){for(let y=0;y<N;y+=3){g.fillStyle=ink(.02+R()*.09);g.fillRect(0,y,N,1)}for(let x=0;x<N;x+=3){g.fillStyle=ink(.02+R()*.09);g.fillRect(x,0,1,N)}grain(.1,9000)}
+ if(type==="crayon"){const hue=["255,87,120","255,170,40","70,190,120","60,140,255","170,100,230"];for(let i=0;i<420;i++){const x=R()*N,y=R()*N,l=20+R()*60,col=hue[Math.floor(R()*5)];for(let j=0;j<9;j++){g.strokeStyle=`rgba(${col},${(.05+R()*.14)*k})`;g.lineWidth=1+R()*2.4;const o=(j-4)*2.2;g.beginPath();g.moveTo(x+o+R()*3,y-o+R()*3);g.lineTo(x+l*.7+o+R()*6,y-l*.55-o+R()*6);g.stroke()}}grain(.12,12000)}
+ if(type==="coffee"){const br=a=>`rgba(122,72,32,${a*k})`;for(let i=0;i<9;i++){const x=R()*N,y=R()*N,r=40+R()*80;const f=g.createRadialGradient(x,y,0,x,y,r*1.5);f.addColorStop(0,br(.13));f.addColorStop(1,br(0));g.fillStyle=f;g.beginPath();g.arc(x,y,r*1.5,0,7);g.fill()}
+  for(let i=0;i<5;i++){const x=120+R()*(N-240),y=120+R()*(N-240),r=46+R()*44,s=R()*6;for(let j=0;j<22;j++){g.strokeStyle=br(.05+R()*.14);g.lineWidth=1+R()*3;g.beginPath();g.arc(x+R()*3,y+R()*3,r+R()*5-2,s+R(),s+3.4+R()*2.6);g.stroke()}}for(let i=0;i<260;i++){g.fillStyle=br(.1+R()*.3);g.beginPath();g.arc(R()*N,R()*N,R()<.93?R()*2.2:3+R()*6,0,7);g.fill()}}
+ if(type==="drawn"){const j=()=>R()*3-1.5;for(let gy=0;gy<5;gy++)for(let gx=0;gx<5;gx++){const x=gx*102+28+R()*40,y=gy*102+28+R()*40,r=10+R()*14,kind=Math.floor(R()*5);g.strokeStyle=ink(.3);g.lineWidth=1.6;g.beginPath();
+  if(kind===0)for(let i=0;i<=10;i++){const an=i*Math.PI/5-1.57,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(an)*rr+j(),y+Math.sin(an)*rr+j())}
+  else if(kind===1)for(let i=0;i<50;i++){const an=i*.4,rr=i*r/50;g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}
+  else if(kind===2)for(let i=0;i<=24;i++)g.lineTo(x-r*1.4+i*r/8,y+Math.sin(i*.9)*6+j());
+  else if(kind===3){g.moveTo(x,y+r*.8);g.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.5,y-r*1.2,x,y-r*.3);g.bezierCurveTo(x+r*.5,y-r*1.2,x+r*1.6,y-r*.2,x+j(),y+r*.8)}
+  else for(let i=0;i<=26;i++){const an=i*.26;g.lineTo(x+Math.cos(an)*r+j(),y+Math.sin(an)*r*.8+j())}g.stroke()}}
+ const u=`url("${c.toDataURL()}")`;TC.set(key,u);return u}
+function gradient(t){const k=t.colors,a=Math.round(t.angle);return t.bgMode!=="gradient"?`linear-gradient(${k.bg},${k.bg})`:{linear:`linear-gradient(${a}deg,${k.bg},${k.bg2})`,radial:`radial-gradient(120% 90% at 50% 0%,${k.bg2},${k.bg} 70%)`,aurora:`radial-gradient(60% 45% at 15% 12%,${k.bg2},transparent 70%),radial-gradient(55% 40% at 88% 30%,${k.bg3},transparent 70%),radial-gradient(70% 50% at 45% 92%,${k.bg2},transparent 70%),linear-gradient(${k.bg},${k.bg})`,waves:`conic-gradient(from ${a}deg at 50% 45%,${k.bg},${k.bg2},${k.bg3},${k.bg})`,bands:`linear-gradient(${a}deg,${k.bg},${k.bg2} 50%,${k.bg3})`}[t.grad]||k.bg}
+const glassCss=sel=>sel===".tl .pz"?`.tl .pz{border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.55),inset 0 -20px 30px rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.25)!important}`
+ :`${sel}{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.07) 55%,rgba(255,255,255,.16))!important;-webkit-backdrop-filter:blur(16px) saturate(180%)!important;backdrop-filter:blur(16px) saturate(180%)!important;border:1px solid rgba(255,255,255,.38)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.2)!important}`;
 
 function fontLink(t){const want=t?[...new Set(Object.values(t.fonts))].filter(f=>f!=="System"&&FONTS.includes(f)):[];
  let l=document.getElementById("tfont");if(!want.length){if(l)l.remove();return}
@@ -2038,19 +2123,20 @@ function fontLink(t){const want=t?[...new Set(Object.values(t.fonts))].filter(f=
  if(!l){l=document.createElement("link");l.id="tfont";l.rel="stylesheet";document.head.appendChild(l)}if(l.href!==href)l.href=href}
 
 function css(t){const k=t.colors,dark=t.base==="dark",card=rgba(k.card,t.alpha),ff=f=>f==="System"?'-apple-system,BlinkMacSystemFont,system-ui,sans-serif':`"${f}",system-ui,sans-serif`;
- const img=t.bgImg&&okImg(imgs()[t.bgImg])?`url("${imgs()[t.bgImg]}") center/cover no-repeat,`:"";
- const radius={pill:"99px",rounded:"14px",square:"4px",outline:"14px",glass:"18px"}[t.btn]||"99px";
+ const tx=texture(t.texture,dark,t.tex),photo=t.bgImg&&okImg(imgs()[t.bgImg])?`url("${imgs()[t.bgImg]}") center/cover no-repeat`:null;
+ const radius={pill:"99px",rounded:"14px",square:"4px",outline:"14px",glass:"18px",liquid:"99px"}[t.btn]||"99px";
  let s=`:root[data-theme]{--bg:${k.bg};--card:${card};--card2:${rgba(k.text,.1)};--tx:${k.text};--mut:${k.mut};--sep:${rgba(k.text,.15)};--bd:${rgba(k.text,.15)};--ac:${k.accent};--lk:${k.accent};--onac:${k.btnText};--po:${k.card};--pn:${rgba(k.card,.8)};--pb:${rgba(k.text,.12)};color-scheme:${dark?"dark":"light"}}
 html{background:${k.bg}!important}body{background:transparent!important;color:var(--tx);font-family:${ff(t.fonts.body)}}body::before{background:${k.bg}!important}
-#tbg,#ttex{position:fixed;inset:0;pointer-events:none}#tbg{z-index:-3;background:${img}${t.bgMode==="gradient"?`linear-gradient(160deg,${k.bg},${k.bg2})`:k.bg}}
-#ttex{z-index:-2;background:${texture(t.texture,dark)};opacity:${t.texture==="glossy"||t.texture==="coffee"?t.tex:t.tex*.35}}
-.nb:not(.gh){background:${k.bg}!important}.sh,.dr>div{background:${k.bg}!important}
+#tbg{position:fixed;inset:0;pointer-events:none;z-index:-3;background:${[tx,photo,gradient(t)].filter(Boolean).join(",")}}
+.nb:not(.gh){box-shadow:none!important;clip-path:none!important;border-color:transparent!important;${t.syncBar?"background:transparent!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)":`background:${t.bar}!important`}}.sh,.dr>div{background:${k.bg}!important}
 .tt,h1,.lt,.sec{font-family:${ff(t.fonts.title)}}.tl b,.hero h2,.rh h2,.hero b{font-family:${ff(t.fonts.chart)}}.dr b,.dr h2,.who,.av{font-family:${ff(t.fonts.name)}}button,.btn,.tb,.pills button,.tabs button,.nav{font-family:${ff(t.fonts.button)}}
 .btn,.pri,.tb,.ib,.pills button,.tabs button,.seg button,.nav,.nav button{border-radius:${radius}!important}
 ${t.shadow?".grp,.card,.btn,.tl .pz{box-shadow:0 8px 24px rgba(0,0,0,.18)!important}":".grp,.card,.btn,.tl .pz,.nav{box-shadow:none!important}"}
 .btn,.pri{background:${k.accent}!important;color:${k.btnText}!important}`;
  if(t.btn==="outline")s+=`.btn,.pri{background:transparent!important;color:${k.accent}!important;border:2px solid ${k.accent}!important}`;
- if(t.btn==="glass")s+=`.btn,.pri{background:${rgba(k.accent,.22)}!important;color:${k.text}!important;border:1px solid ${rgba(k.text,.25)}!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}`;
+ if(t.btn==="glass")s+=`.btn,.pri,.tb,.ib{background:${rgba(k.accent,.28)}!important;color:${k.text}!important;border:1px solid ${rgba(k.accent,.75)}!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}`;
+ if(t.btn==="liquid")s+=glassCss(".btn,.pri,.tb,.ib")+`.btn,.pri,.tb,.ib{color:${k.text}!important}`;
+ t.glass.forEach(g=>{if(GLASS.some(x=>x[0]===g))s+=glassCss(g)});
  return s}
 
 const el=(id,tag)=>{let e=document.getElementById(id);if(!e){e=document.createElement(tag||"div");e.id=id;document.body.appendChild(e)}return e};
@@ -2058,14 +2144,15 @@ const rm=id=>{const e=document.getElementById(id);if(e)e.remove()};
 const onHome=()=>V.p==="home"&&!V.ro&&!AUTH;
 
 function paint(){const t=activeT(),st=el("ctheme","style");
- if(!t){st.textContent="";rm("tbg");rm("ttex");rm("tdraw");document.querySelectorAll(".titem").forEach(e=>e.remove());fontLink(null);return}
- st.textContent=css(t);fontLink(t);el("tbg");el("ttex");items(t);strokes()}
+ if(!t){st.textContent="";rm("tbg");rm("tdraw");document.querySelectorAll(".titem").forEach(e=>e.remove());fontLink(null);return}
+ st.textContent=css(t);fontLink(t);el("tbg");items(t);strokes()}
 
-function items(t){const m=document.querySelector("main");if(!m)return;m.querySelectorAll(".titem").forEach(e=>e.remove());if(!onHome())return;m.style.position="relative";
- t.items.forEach(it=>{const d=document.createElement("div");d.className="titem"+(it.back?" back":"")+(ED?" edit":"")+(ED&&SEL===it.id?" sel":"");d.dataset.tid=it.id;
+function items(t){const m=document.querySelector("main");if(!m)return;m.querySelectorAll(".titem").forEach(e=>e.remove());if(!onHome())return;m.style.position="relative";const E=ED&&!PRE;
+ t.items.forEach(it=>{const d=document.createElement("div");d.className="titem"+(it.back?" back":"")+(E?" edit":"")+(E&&SEL===it.id?" sel":"");d.dataset.tid=it.id;
   d.style.cssText=`left:${it.x}%;top:${it.y}px;width:${it.w}%;transform:rotate(${it.rot}deg)`;
-  if(it.type==="btn"){const b=document.createElement("button");b.className="btn";b.textContent=it.label;if(!ED)b.dataset.a=it.act;d.appendChild(b)}
+  if(it.type==="btn"){const b=document.createElement("button");b.className="btn";b.textContent=it.label;if(!E)b.dataset.a=it.act;d.appendChild(b)}
   else{const src=imgs()[it.img];if(!okImg(src))return;const i=document.createElement("img");i.src=src;i.alt="";i.draggable=false;if(it.shadow)i.style.filter="drop-shadow(0 10px 14px rgba(0,0,0,.45))";d.appendChild(i)}
+  if(E&&SEL===it.id){const h=document.createElement("span");h.className="thandle";h.textContent="⤡";d.appendChild(h)}
   m.appendChild(d)})}
 
 /* drawing: points are stored as fractions of the page column so they fit every screen */
@@ -2079,21 +2166,38 @@ addEventListener("scroll",()=>{if(document.getElementById("tdraw"))strokes()},{p
 /* ---------- editor ---------- */
 const opt=(list,cur,a)=>list.map(o=>`<button data-a="${a}" data-v="${o[0]}" class="${cur===o[0]?"on":""}">${o[1]}</button>`).join("");
 const range=(id,l,v,a,b,s)=>`<label class="tr"><span>${l}</span><input type="range" data-t="${id}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`;
+const sw=(k,l,on,note)=>`<label class="tr"><span>${l}${note?`<small class="mut" style="display:block">${note}</small>`:""}</span><input type="checkbox" data-t="${k}" ${on?"checked":""}></label>`;
+const clr=(k,l,v)=>`<label class="tr"><span>${l}</span><input type="color" data-t="${k}" value="${v}"></label>`;
+const photoBtn=t=>`<label class="btn">${t.bgImg?"Change background photo":"Use a photo as background"}<input class="vh" type="file" accept="image/*" id="tbgf"></label>${t.bgImg?`<button class="lnk" data-a="tbgx">Remove background photo</button>`:""}`;
+const ffam=f=>f==="System"?"inherit":`'${f}'`;
 function body(){const t=ED;
- if(TAB==="colors")return`<div class="tchips">${opt([["light","Start light"],["dark","Start dark"]],t.base,"tbase")}</div>${COLORS.map(c=>`<label class="tr"><span>${c[1]}</span><input type="color" data-t="c.${c[0]}" value="${t.colors[c[0]]}"></label>`).join("")}${range("alpha","Card see-through",t.alpha,.35,1,.05)}`;
- if(TAB==="fonts")return ROLES.map(r=>`<label class="tr"><span>${r[1]}</span><select data-t="f.${r[0]}">${FONTS.map(f=>`<option ${t.fonts[r[0]]===f?"selected":""}>${f}</option>`).join("")}</select></label>`).join("");
- if(TAB==="buttons")return`<div class="tchips">${opt(BTNS,t.btn,"tbtn")}</div><label class="tr"><span>Shadows</span><input type="checkbox" data-t="shadow" ${t.shadow?"checked":""}></label><p class="mut">Add your own button to Home:</p><label class="tr"><span>Label</span><input id="tblabel" placeholder="My button" maxlength="30"></label><label class="tr"><span>Opens</span><select id="tbact">${ACTS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join("")}</select></label><button class="btn" data-a="taddbtn">Add button</button>${selBox()}`;
- if(TAB==="bg")return`<div class="tchips">${opt([["solid","One colour"],["gradient","Gradient"]],t.bgMode,"tmode")}</div><p class="mut">Texture</p><div class="tchips">${opt(TEXTURES,t.texture,"ttex")}</div>${range("tex","Texture strength",t.tex,.1,1,.05)}<label class="btn">${t.bgImg?"Change background photo":"Background photo"}<input class="vh" type="file" accept="image/*" id="tbgf"></label>${t.bgImg?`<button class="lnk" data-a="tbgx">Remove background photo</button>`:""}`;
- if(TAB==="photos")return`<label class="btn">Add photos or stickers<input class="vh" type="file" accept="image/*" multiple id="tphf"></label><button class="lnk" data-a="tpaste">Paste a copied sticker</button><p class="mut">Drag to move. Tap one to resize, rotate or delete it.</p>${selBox()}`;
- if(TAB==="draw")return`<label class="tr"><span>Pen colour</span><input type="color" data-t="pen" value="${PEN.c}"></label>${range("penw","Pen size",PEN.w,2,40,1)}<div class="tchips"><button data-a="tpen" class="${!ERASE?"on":""}">Draw</button><button data-a="terase" class="${ERASE?"on":""}">Eraser</button><button data-a="tundo">Undo</button><button data-a="tclear">Clear all</button></div><p class="mut">Draw anywhere above this panel.</p>`;
+ if(TAB==="colors")return`<div class="tchips">${opt([["light","Start light"],["dark","Start dark"]],t.base,"tbase")}</div>${clr("c.bg","Background",t.colors.bg)}${photoBtn(t)}${COLORS.filter(c=>!c[0].startsWith("bg")).map(c=>clr("c."+c[0],c[1],t.colors[c[0]])).join("")}${range("alpha","Card see-through",t.alpha,.1,1,.05)}<p class="mut">Cards are the panels behind your stats and lists.</p>`;
+ if(TAB==="fonts"){if(ROLE)return`<button class="lnk" data-a="trole" data-v="">‹ All text types</button><div class="tfonts">${FONTS.map(f=>`<button data-a="tfont" data-v="${f}" class="${t.fonts[ROLE]===f?"on":""}"><b style="font-family:${ffam(f)}">Rate 9.5</b><small>${f}</small></button>`).join("")}</div>`;
+  return ROLES.map(r=>`<button class="tr trow" data-a="trole" data-v="${r[0]}"><span>${r[1]}</span><b style="font-family:${ffam(t.fonts[r[0]])}">${t.fonts[r[0]]} ›</b></button>`).join("")}
+ if(TAB==="buttons")return`<div class="tchips">${opt(BTNS,t.btn,"tbtn")}</div><button class="btn" data-a="tnoop" style="pointer-events:none">This is how buttons look</button>${sw("shadow","Shadows",t.shadow)}<p class="mut">Add your own shortcut button to Home</p><label class="tr"><span>Label</span><input id="tblabel" placeholder="My button" maxlength="30"></label><div class="tchips">${ACTS.map((a,i)=>`<button data-a="taddbtn" data-v="${a[0]}">+ ${a[1]}</button>`).join("")}</div>${selBox()}`;
+ if(TAB==="bg")return`<div class="tchips">${opt([["solid","One colour"],["gradient","Gradient"]],t.bgMode,"tmode")}</div>${clr("c.bg",t.bgMode==="gradient"?"Colour 1":"Colour",t.colors.bg)}${t.bgMode==="gradient"?`<div class="tchips">${opt(GRADS,t.grad,"tgrad")}</div>${clr("c.bg2","Colour 2",t.colors.bg2)}${["aurora","waves","bands"].includes(t.grad)?clr("c.bg3","Colour 3",t.colors.bg3):""}${["linear","waves","bands"].includes(t.grad)?range("angle","Direction",t.angle,0,360,5):""}`:""}${photoBtn(t)}<p class="mut">Texture</p><div class="tchips">${opt(TEXTURES,t.texture,"ttex")}</div>${t.texture!=="none"?range("tex","Texture strength",t.tex,.15,1,.05):""}`;
+ if(TAB==="photos")return`<label class="btn">Add photos or stickers<input class="vh" type="file" accept="image/*" multiple id="tphf"></label><button class="lnk" data-a="tpaste">Paste a copied sticker</button><p class="mut">Drag to move. Drag the ⤡ corner to resize and turn, or pinch with two fingers.</p>${selBox()}`;
+ if(TAB==="draw")return`${clr("pen","Pen colour",PEN.c)}${range("penw","Pen size",PEN.w,2,40,1)}<div class="tchips"><button data-a="tpen" class="${!ERASE?"on":""}">Draw</button><button data-a="terase" class="${ERASE?"on":""}">Eraser</button><button data-a="tclear">Clear all</button></div><p class="mut">Draw anywhere above this panel. Ctrl+Z or ↶ undoes.</p>`;
+ if(TAB==="glass")return`<div class="tchips">${opt([["add","💧 Glass picker"],["remove","🚫 Glass remover"]],PICK,"tpick")}</div><p class="mut">${PICK==="add"?"Tap anything on the page above to turn it into liquid glass.":"Tap a glass item to make it normal again."} It changes every item of that type.</p>${t.glass.length?`<div class="tchips">${t.glass.map(g=>`<button data-a="tunglass" data-v="${esc(g)}">${(GLASS.find(x=>x[0]===g)||["",g])[1]} ✕</button>`).join("")}</div>`:""}<p class="mut">Or choose from the list</p><div class="tchips">${GLASS.filter(x=>!t.glass.includes(x[0])).map(x=>`<button data-a="tglass" data-v="${esc(x[0])}">+ ${x[1]}</button>`).join("")}</div>`;
+ if(TAB==="settings")return`${sw("syncBar","Top bar matches background",t.syncBar,"Off: give the top bar its own colour")}${t.syncBar?"":clr("bar","Top bar colour",t.bar)}${sw("lite","Reduce effects",S.lite,"Turns off blur and animation")}${sw("shadow","Shadows",t.shadow)}<button class="lnk" data-a="treset">Reset this theme to plain</button>`;
  return`<label class="tr"><span>Theme name</span><input id="tname" value="${esc(t.name)}" placeholder="My theme" maxlength="30"></label><button class="btn" data-a="tsave">Save and use</button><button class="lnk" data-a="tcancel">Close without saving</button>`}
-function selBox(){const it=ED.items.find(i=>i.id===SEL);if(!it)return"";return`<div class="tsel"><b>Selected ${it.type==="btn"?"button":"photo"}</b>${range("i.w","Size",it.w,8,100,1)}${range("i.rot","Rotate",it.rot,-180,180,1)}${it.type==="img"?`<label class="tr"><span>Shadow</span><input type="checkbox" data-t="i.shadow" ${it.shadow?"checked":""}></label>`:""}<div class="tchips"><button data-a="tback">${it.back?"Bring to front":"Send behind"}</button><button data-a="tdup">Copy</button><button data-a="tdel">Delete</button></div></div>`}
-function panel(){if(!ED){rm("tp");document.documentElement.classList.remove("tediting");return}document.documentElement.classList.add("tediting");const p=el("tp"),min=p.classList.contains("min"),sc=p.querySelector(".tbody"),y=sc?sc.scrollTop:0;
- p.innerHTML=`<div class="thead"><button data-a="tmin">${min?"Edit":"Preview"}</button><div class="ttabs">${opt([["colors","Colours"],["fonts","Fonts"],["buttons","Buttons"],["bg","Background"],["photos","Photos"],["draw","Draw"],["save","Save"]],TAB,"ttab")}</div></div><div class="tbody">${body()}</div>`;p.querySelector(".tbody").scrollTop=y}
+function selBox(){const it=ED.items.find(i=>i.id===SEL);if(!it)return"";return`<div class="tsel"><b>Selected ${it.type==="btn"?"button":"photo"}</b>${range("i.w","Size",it.w,8,100,1)}${range("i.rot","Rotate",it.rot,-180,180,1)}${it.type==="img"?`<label class="tr"><span>Shadow</span><input type="checkbox" data-t="i.shadow" ${it.shadow?"checked":""}></label>`:""}<div class="tchips"><button data-a="tfront">${it.back?"Bring to front":"Send behind"}</button><button data-a="tdup">Copy</button><button data-a="tdel">Delete</button></div></div>`}
+const TABS=[["colors","Colours"],["fonts","Fonts"],["buttons","Buttons"],["bg","Background"],["photos","Photos"],["draw","Draw"],["glass","Glass"],["save","Save"],["settings","Settings"]];
+function panel(){const de=document.documentElement;de.classList.toggle("tediting",!!ED&&!PRE);de.classList.toggle("tpicking",!!ED&&!PRE&&TAB==="glass");if(!ED){rm("tp");return}
+ const p=el("tp");p.classList.toggle("min",PRE);
+ if(PRE){p.innerHTML=`<button class="tpill" data-a="tback2">‹ Back to editing</button>`;return}
+ const sc=p.querySelector(".tbody"),tt=p.querySelector(".ttabs"),y=sc&&p.dataset.tab===TAB+ROLE?sc.scrollTop:0,x=tt?tt.scrollLeft:0;p.dataset.tab=TAB+ROLE;
+ if(TAB==="fonts")allFonts();
+ p.innerHTML=`<div class="thead"><button class="tpill" data-a="tpreview">Preview</button><button class="tundo" data-a="tundo" aria-label="Undo" ${UNDO.length?"":"disabled"}>↶</button><button class="tundo" data-a="tredo" aria-label="Redo" ${REDO.length?"":"disabled"}>↷</button><span class="sp"></span><button class="tundo" data-a="tcancel" aria-label="Close">✕</button></div><div class="ttabs">${opt(TABS,TAB,"ttab")}</div><div class="tbody">${body()}</div>`;
+ p.querySelector(".tbody").scrollTop=y;p.querySelector(".ttabs").scrollLeft=x}
+function allFonts(){if(document.getElementById("tfontall"))return;const l=document.createElement("link");l.id="tfontall";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?"+FONTS.filter(f=>f!=="System").map(f=>"family="+f.replace(/ /g,"+")).join("&")+"&display=swap";document.head.appendChild(l)}
+/* full app preview: everything works, nothing is saved */
+function preview(){SNAP=JSON.stringify(S);window.RGPREVIEW=true;PRE=true;DRAW=false;SEL=null;closeRaw();paint();panel();render();toast("Preview: nothing you do here is saved")}
+function endPreview(){if(!PRE)return;closeRaw();closeDr();S=JSON.parse(SNAP);ME={...S.me};window.RGPREVIEW=false;PRE=false;V={p:"home",id:null,t:"eps",s:0};applyTheme();render();panel()}
 const refresh=full=>{paint();if(full)panel()};
 function edit(src){closeDr();closeRaw();ED=src?JSON.parse(JSON.stringify(src)):fresh(document.documentElement.dataset.theme==="dark"||matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
- TAB="colors";SEL=null;DRAW=false;V={p:"home",id:null,t:"eps",s:0};render();refresh(true)}
-function close(){ED=null;SEL=null;DRAW=false;panel();cleanup();applyTheme();render()}
+ t_=null;UNDO=[];REDO=[];ROLE=null;PRE=false;TAB="colors";SEL=null;DRAW=false;if(!ED.glass)ED=Object.assign(fresh(ED.base),ED);V={p:"home",id:null,t:"eps",s:0};render();refresh(true)}
+function close(){endPreview();ED=null;SEL=null;DRAW=false;panel();cleanup();applyTheme();render()}
 function cleanup(){const used=new Set();[...(S.themes||[]),...(ED?[ED]:[])].forEach(t=>{if(t.bgImg)used.add(t.bgImg);t.items.forEach(i=>i.img&&used.add(i.img))});for(const k in imgs())if(!used.has(k))delete S.timg[k]}
 
 async function shrink(file,max){const url=URL.createObjectURL(file);try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
@@ -2108,7 +2212,7 @@ function exportT(t){const images={};[t.bgImg,...t.items.map(i=>i.img)].forEach(k
  saveBlob((t.name||"theme").replace(/[^\w-]+/g,"_")+".rategraph-theme.json",new Blob([JSON.stringify({app:"RateGraph",type:"theme",theme:t,images})],{type:"application/json"}))}
 function clean(d){const x=d.theme||{},base=x.base==="dark"?"dark":"light",t=fresh(base),map={};
  t.name=String(x.name||"Imported theme").slice(0,30);COLORS.forEach(c=>t.colors[c[0]]=hex((x.colors||{})[c[0]],t.colors[c[0]]));
- ROLES.forEach(r=>{const f=(x.fonts||{})[r[0]];if(FONTS.includes(f))t.fonts[r[0]]=f});t.bgMode=x.bgMode==="gradient"?"gradient":"solid";if(TEXTURES.some(z=>z[0]===x.texture))t.texture=x.texture;t.tex=clamp(x.tex,.1,1,.5);t.alpha=clamp(x.alpha,.35,1,1);if(BTNS.some(z=>z[0]===x.btn))t.btn=x.btn;t.shadow=!!x.shadow;
+ ROLES.forEach(r=>{const f=(x.fonts||{})[r[0]];if(FONTS.includes(f))t.fonts[r[0]]=f});t.bgMode=x.bgMode==="gradient"?"gradient":"solid";if(GRADS.some(z=>z[0]===x.grad))t.grad=x.grad;t.angle=clamp(x.angle,0,360,160);t.syncBar=x.syncBar!==false;t.bar=hex(x.bar,t.colors.bg);t.glass=(Array.isArray(x.glass)?x.glass:[]).filter(g=>GLASS.some(z=>z[0]===g));if(TEXTURES.some(z=>z[0]===x.texture))t.texture=x.texture;t.tex=clamp(x.tex,.1,1,.5);t.alpha=clamp(x.alpha,.35,1,1);if(BTNS.some(z=>z[0]===x.btn))t.btn=x.btn;t.shadow=!!x.shadow;
  const take=k=>{if(!k||!okImg((d.images||{})[k]))return null;if(!map[k]){map[k]=uidT("im_");imgs()[map[k]]=d.images[k]}return map[k]};t.bgImg=take(x.bgImg);
  (Array.isArray(x.items)?x.items:[]).forEach(i=>{const o={id:uidT("it_"),x:clamp(i.x,-20,100,10),y:clamp(i.y,-100,1e6,100),w:clamp(i.w,8,100,30),rot:clamp(i.rot,-180,180,0),shadow:!!i.shadow,back:!!i.back};
   if(i.type==="btn"){if(!ACTS.some(a=>a[0]===i.act))return;t.items.push({...o,type:"btn",act:i.act,label:String(i.label||"Button").slice(0,30)})}else{const img=take(i.img);if(img)t.items.push({...o,type:"img",img})}});
@@ -2130,31 +2234,55 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  if(a==="tnew")return edit(null);if(a==="tedit")return edit(byId(id));if(a==="texp"){const t=byId(id);if(t)exportT(t);return}
  if(a==="trm"){if(b.dataset.sure!=="1"){b.dataset.sure="1";toast("Tap again to delete this theme");return}S.themes=(S.themes||[]).filter(t=>t.id!==id);tomb(id);if(S.theme==="custom:"+id)S.theme="pear";cleanup();save();applyTheme();render();$("#sh").innerHTML=list();return}
  if(!ED||!/^t/.test(a))return;const it=ED.items.find(i=>i.id===SEL);
- if(a==="ttab"){TAB=v;DRAW=v==="draw";strokes();panel()}else if(a==="tmin"){el("tp").classList.toggle("min");DRAW=false;if(!el("tp").classList.contains("min"))DRAW=TAB==="draw";strokes();panel()}
- else if(a==="tbase"){ED.base=v;ED.colors={...BASE[v]};refresh(true)}else if(a==="tbtn"){ED.btn=v;refresh(true)}else if(a==="tmode"){ED.bgMode=v;refresh(true)}else if(a==="ttex"){ED.texture=v;refresh(true)}
- else if(a==="tbgx"){ED.bgImg=null;refresh(true)}else if(a==="tpen"){ERASE=false;panel()}else if(a==="terase"){ERASE=true;panel()}else if(a==="tundo"){ED.strokes.pop();strokes()}else if(a==="tclear"){ED.strokes=[];strokes()}
- else if(a==="taddbtn"){const n={id:uidT("it_"),type:"btn",label:$("#tblabel").value.trim()||"My button",act:$("#tbact").value,x:30,y:viewY(),w:40,rot:0,shadow:false,back:false};ED.items.push(n);SEL=n.id;refresh(true)}
- else if(a==="tdel"&&it){ED.items=ED.items.filter(i=>i!==it);SEL=null;refresh(true)}else if(a==="tdup"&&it){const n={...it,id:uidT("it_"),x:Math.min(80,it.x+8),y:it.y+30};ED.items.push(n);SEL=n.id;refresh(true)}else if(a==="tback"&&it){it.back=!it.back;refresh(true)}
+ if(a==="ttab"){TAB=v;ROLE=null;DRAW=v==="draw";strokes();panel()}else if(a==="tpreview")preview();else if(a==="tback2")endPreview();
+ else if(a==="tundo")step(UNDO,REDO);else if(a==="tredo")step(REDO,UNDO);
+ else if(a==="trole"){ROLE=v||null;panel()}else if(a==="tpick"){PICK=v;panel()}
+ else if(a==="tsave")save_();else if(a==="tcancel")close();
+ else if(a==="tpen"){ERASE=false;panel()}else if(a==="terase"){ERASE=true;panel()}
  else if(a==="tpaste"){try{const L=await navigator.clipboard.read(),f=[];for(const c of L){const ty=c.types.find(x=>x.startsWith("image/"));if(ty)f.push(new File([await c.getType(ty)],"sticker",{type:ty}))}if(f.length)addFiles(f);else toast("Copy a sticker or picture first")}catch(x){toast("Your browser blocked pasting. Use Add photos instead.")}}
- else if(a==="tsave")save_();else if(a==="tcancel")close()});
+ else{mark();
+  if(a==="tbase"){ED.base=v;ED.colors={...BASE[v]};ED.bar=BASE[v].bg}else if(a==="tbtn")ED.btn=v;else if(a==="tmode")ED.bgMode=v;else if(a==="tgrad")ED.grad=v;else if(a==="ttex")ED.texture=v;else if(a==="tfont")ED.fonts[ROLE]=v;
+  else if(a==="tbgx")ED.bgImg=null;else if(a==="tclear")ED.strokes=[];else if(a==="tglass"){if(!ED.glass.includes(v))ED.glass.push(v)}else if(a==="tunglass")ED.glass=ED.glass.filter(g=>g!==v);
+  else if(a==="treset"){const n=fresh(ED.base);n.id=ED.id;n.name=ED.name;ED=n}
+  else if(a==="taddbtn"){const n={id:uidT("it_"),type:"btn",label:$("#tblabel").value.trim()||ACTS.find(x=>x[0]===v)[1],act:v,x:30,y:viewY(),w:40,rot:0,shadow:false,back:false};ED.items.push(n);SEL=n.id}
+  else if(a==="tdel"&&it){ED.items=ED.items.filter(i=>i!==it);SEL=null}else if(a==="tdup"&&it){const n={...it,id:uidT("it_"),x:Math.min(80,it.x+8),y:it.y+30};ED.items.push(n);SEL=n.id}else if(a==="tfront"&&it)it.back=!it.back;
+  refresh(true)}});
 addEventListener("paste",e=>{if(!ED)return;const f=[...(e.clipboardData&&e.clipboardData.files)||[]];if(f.length){e.preventDefault();addFiles(f)}});
 document.addEventListener("input",e=>{const t=e.target,k=t&&t.dataset&&t.dataset.t;if(!ED||!k)return;const val=t.type==="checkbox"?t.checked:t.type==="range"?+t.value:t.value,[g,n]=k.split("."),it=ED.items.find(i=>i.id===SEL);
- if(g==="c")ED.colors[n]=hex(val,ED.colors[n]);else if(g==="f")ED.fonts[n]=val;else if(g==="i"){if(it)it[n]=val}else if(g==="pen")PEN.c=val;else if(g==="penw"){PEN.w=val;return}else ED[g]=val;paint()});
+ if(k!=="pen"&&k!=="penw"&&t_!==t){mark();t_=t}if(k==="lite"){S.lite=val;applyTheme();return}
+ if(g==="c")ED.colors[n]=hex(val,ED.colors[n]);else if(g==="f")ED.fonts[n]=val;else if(g==="i"){if(it)it[n]=val}else if(g==="pen")PEN.c=val;else if(g==="penw"){PEN.w=val;return}else ED[g]=val;paint();if(k==="syncBar")panel()});
 document.addEventListener("change",async e=>{const t=e.target;if(!t||!t.files||!t.files.length)return;
- if(t.id==="tphf")await addFiles([...t.files]);else if(t.id==="tbgf"&&ED){try{const d=await shrink(t.files[0],1600);if(okImg(d)){const id=uidT("im_");imgs()[id]=d;ED.bgImg=id;refresh(true)}}catch(x){toast("Couldn’t read that picture")}}
+ if(t.id==="tphf"){mark();await addFiles([...t.files])}else if(t.id==="tbgf"&&ED){try{const d=await shrink(t.files[0],1600);if(okImg(d)){mark();const id=uidT("im_");imgs()[id]=d;ED.bgImg=id;refresh(true)}}catch(x){toast("Couldn’t read that picture")}}
  else if(t.id==="timpf"){if(!tryImport(await t.files[0].text()))toast("That isn’t a RateGraph theme file");else{render();if($("#sh"))$("#sh").innerHTML=list()}}t.value=""});
 
 /* dragging and drawing */
-let drag=null,line=null;
-document.addEventListener("pointerdown",e=>{if(!ED)return;const t=e.target;
- if(DRAW&&t.id==="tdraw"){e.preventDefault();const m=col_(),p=[(e.clientX-m.l)/m.w,(e.clientY-m.t)/m.w];
+let drag=null,line=null,t_=null;
+const PTR=new Map();
+/* the closest thing under the finger wins: a button on the top bar is a button, not the bar */
+const glassAt=el_=>{for(let n=el_;n&&n.matches;n=n.parentElement)for(const g of GLASS)if(n.matches(g[0]))return g[0];return null};
+document.addEventListener("click",e=>{if(!ED||PRE||TAB!=="glass"||e.target.closest("#tp"))return;const g=glassAt(e.target);e.preventDefault();e.stopPropagation();if(!g)return toast("That part can’t be glass");
+ if(PICK==="add"){if(ED.glass.includes(g))return;mark();ED.glass.push(g)}else{if(!ED.glass.includes(g))return;mark();ED.glass=ED.glass.filter(x=>x!==g)}refresh(true);toast(GLASS.find(x=>x[0]===g)[1]+(PICK==="add"?" is now glass":" is normal again"))},true);
+document.addEventListener("pointerdown",e=>{if(!ED||PRE)return;const t=e.target;t_=null;
+ if(DRAW&&t.id==="tdraw"){e.preventDefault();const m=col_(),p=[(e.clientX-m.l)/m.w,(e.clientY-m.t)/m.w];mark();
   if(ERASE){line={erase:true};eraseAt(p,m.w)}else{line={c:PEN.c,w:PEN.w,pts:[p]};ED.strokes.push(line);strokes()}t.setPointerCapture&&t.setPointerCapture(e.pointerId);return}
- const d=t.closest&&t.closest(".titem");if(!d)return;e.preventDefault();e.stopPropagation();const it=ED.items.find(i=>i.id===d.dataset.tid);if(!it)return;drag={it,d,x:e.clientX,y:e.clientY,ix:it.x,iy:it.y,moved:false}},true);
+ const d=t.closest&&t.closest(".titem");if(!d||TAB==="glass")return;e.preventDefault();e.stopPropagation();const it=ED.items.find(i=>i.id===d.dataset.tid);if(!it)return;
+ PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ if(t.classList.contains("thandle")){mark();drag={it,d,mode:"size",cx,cy,d0:Math.hypot(e.clientX-cx,e.clientY-cy)||1,a0:Math.atan2(e.clientY-cy,e.clientX-cx),w0:it.w,r0:it.rot}}
+ else if(drag&&drag.it===it&&PTR.size===2){const[p,q]=[...PTR.values()];Object.assign(drag,{mode:"pinch",d0:Math.hypot(q.x-p.x,q.y-p.y)||1,a0:Math.atan2(q.y-p.y,q.x-p.x),w0:it.w,r0:it.rot})}
+ else{mark();drag={it,d,mode:"move",x:e.clientX,y:e.clientY,ix:it.x,iy:it.y}}},true);
 const eraseAt=(p,w)=>{const r=(PEN.w+8)/w;ED.strokes=ED.strokes.filter(s=>!s.pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<r));strokes()};
+const turn=a=>Math.round(((a+540)%360)-180);
 document.addEventListener("pointermove",e=>{if(line){const m=col_(),p=[(e.clientX-m.l)/m.w,(e.clientY-m.t)/m.w];if(line.erase)eraseAt(p,m.w);else{line.pts.push([+p[0].toFixed(4),+p[1].toFixed(4)]);strokes()}return}
- if(!drag)return;const w=col_().w,dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>3)drag.moved=true;drag.it.x=clamp(drag.ix+dx/w*100,-20,100,drag.ix);drag.it.y=clamp(drag.iy+dy,-100,1e6,drag.iy);drag.d.style.left=drag.it.x+"%";drag.d.style.top=drag.it.y+"px"},true);
-const up=()=>{line=null;if(!drag)return;const id=drag.it.id;drag=null;SEL=id;if(TAB!=="buttons")TAB="photos";el("tp").classList.remove("min");DRAW=false;refresh(true)};
+ if(!drag)return;if(PTR.has(e.pointerId))PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});const it=drag.it,w=col_().w;
+ if(drag.mode==="move"){it.x=clamp(drag.ix+(e.clientX-drag.x)/w*100,-20,100,drag.ix);it.y=clamp(drag.iy+e.clientY-drag.y,-100,1e6,drag.iy)}
+ else{let dist,ang;if(drag.mode==="size"){dist=Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy);ang=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)}else{if(PTR.size<2)return;const[p,q]=[...PTR.values()];dist=Math.hypot(q.x-p.x,q.y-p.y);ang=Math.atan2(q.y-p.y,q.x-p.x)}
+  it.w=Math.round(clamp(drag.w0*dist/drag.d0,8,100,drag.w0));it.rot=turn(drag.r0+(ang-drag.a0)*180/Math.PI)}
+ drag.d.style.left=it.x+"%";drag.d.style.top=it.y+"px";drag.d.style.width=it.w+"%";drag.d.style.transform=`rotate(${it.rot}deg)`},true);
+const up=e=>{PTR.delete(e.pointerId);line=null;if(!drag)return;if(PTR.size)return;const id=drag.it.id;drag=null;SEL=id;if(TAB!=="buttons")TAB="photos";DRAW=false;refresh(true)};
 document.addEventListener("pointerup",up,true);document.addEventListener("pointercancel",up,true);
+document.addEventListener("keydown",e=>{if(!ED||PRE||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==="z"){e.preventDefault();e.shiftKey?step(REDO,UNDO):step(UNDO,REDO)}else if(k==="y"){e.preventDefault();step(REDO,UNDO)}},true);
+/* things that must never happen inside a preview */
+document.addEventListener("click",e=>{if(!PRE)return;const b=e.target.closest&&e.target.closest("[data-a]");if(b&&["sgo","gdel","ers","fron","froff","frrm","fradd","frcopyl","gsi","tnew","tedit","trm"].includes(b.dataset.a)){e.preventDefault();e.stopPropagation();toast("Not available in preview")}},true);
 
 /* repaint the theme whenever the page is redrawn */
 const _r=render;render=function(){const x=_r.apply(this,arguments);try{paint()}catch(e){console.warn("theme",e)}return x};
